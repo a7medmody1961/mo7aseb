@@ -1,0 +1,81 @@
+<div class="management-container">
+    <h1>إدارة المصروفات</h1>
+
+    <div class="controls-bar">
+        <div class="filter-buttons">
+            <button class="btn filter-btn active" data-filter="today">اليوم</button>
+            <button class="btn filter-btn" data-filter="last7days">آخر 7 أيام</button>
+            <button class="btn filter-btn" data-filter="thismonth">هذا الشهر</button>
+            <button class="btn filter-btn" data-filter="thisyear">هذه السنة</button>
+        </div>
+        <div class="date-range-picker-container">
+            <i class="fas fa-calendar-alt"></i>
+            <input type="text" id="date-range-picker" placeholder="تحديد نطاق تاريخ مخصص">
+        </div>
+        <div class="page-actions" style="margin-bottom: 0;">
+            <button id="add-expense-btn" class="btn btn-primary"><i class="fa-solid fa-plus"></i> إضافة مصروف</button>
+            <button id="print-expenses-btn" class="btn btn-secondary"><i class="fa-solid fa-print"></i> طباعة</button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-controls">
+            <h2>قائمة المصروفات</h2>
+            <div class="search-box">
+                 <input type="text" id="search-input" placeholder="ابحث عن وصف أو تصنيف..." class="search-input">
+            </div>
+        </div>
+
+        <div id="total-expenses-container" style="margin: 15px 0; background-color: var(--color-bg); padding: 15px; border-radius: var(--border-radius-md);">
+            <h3>إجمالي المصروفات للفترة المحددة: <span id="total-expenses-value" style="color: var(--color-danger);">0.00</span></h3>
+        </div>
+        
+        <table id="expenses-table" class="management-table">
+            <thead>
+                <tr>
+                    <th>الوصف</th>
+                    <th>المبلغ</th>
+                    <th>التصنيف</th>
+                    <th>التاريخ</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+        
+        <div id="pagination-container" class="pagination-controls">
+            </div>
+    </div>
+</div>
+
+<div id="expense-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modal-title">إضافة مصروف جديد</h2>
+            <button class="close-btn" id="close-expense-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="expense-form">
+                <input type="hidden" id="expense-id">
+                <div class="form-grid-columns">
+                    <div class="form-group">
+                        <label for="description">وصف المصروف</label>
+                        <input type="text" id="description" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount">المبلغ</label>
+                        <input type="number" id="amount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">التصنيف (اختياري)</label>
+                        <input type="text" id="category" placeholder="مثال: فواتير، إيجار، مشتريات">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

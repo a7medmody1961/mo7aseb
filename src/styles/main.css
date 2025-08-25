@@ -1,0 +1,823 @@
+@font-face {
+    font-family: 'Tajawal';
+    src: url('../assets/fonts/Tajawal-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Tajawal';
+    src: url('../assets/fonts/Tajawal-Bold.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, button, a, [data-page], .product-card, .btn, select, input[type=button], input[type=submit] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%231e293b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z'/%3E%3Cpath d='M13 13l6 6'/%3E%3C/svg%3E") 3 3, auto;
+}
+input[type=text], input[type=password], input[type=number], input[type=tel], textarea {
+    cursor: text;
+}
+body.dark-mode,
+body.dark-mode button,
+body.dark-mode a,
+body.dark-mode [data-page],
+body.dark-mode .product-card,
+body.dark-mode .btn,
+body.dark-mode select,
+body.dark-mode input[type=button],
+body.dark-mode input[type=submit] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z'/%3E%3Cpath d='M13 13l6 6'/%3E%3C/svg%3E") 3 3, auto;
+}
+body.dark-mode input[type=text],
+body.dark-mode input[type=password],
+body.dark-mode input[type=number],
+body.dark-mode input[type=tel],
+body.dark-mode textarea {
+    cursor: text;
+}
+
+
+body {
+    margin: 0;
+    font-family: var(--font-main);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    overflow: hidden;
+    font-size: 16px;
+}
+
+.app-layout {
+    display: flex;
+    height: 100vh;
+}
+
+/* --- Sidebar --- */
+.sidebar-container {
+    width: 260px;
+    flex-shrink: 0;
+    background-color: var(--color-surface-solid);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-shadow: var(--shadow-lg);
+    z-index: 10;
+}
+.sidebar-header .logo { font-size: 2em; text-align: center; color: var(--color-primary); margin: 0 0 15px; }
+
+/* START: User Info Display in Sidebar */
+.sidebar-header .user-info-display {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background-color: var(--color-bg);
+    border-radius: var(--border-radius-md);
+    margin-bottom: 20px;
+    border: 1px solid var(--color-border); /* A subtle border for the container */
+}
+
+.sidebar-header .user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-primary);
+}
+
+.sidebar-header .user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+    flex-grow: 1;
+}
+
+.sidebar-header .user-name {
+    font-weight: bold;
+    font-size: 1.1em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* --- START: Redesigned User Role Badges --- */
+
+/* Base style for all role badges */
+.sidebar-header .user-role {
+    font-size: 0.8em;
+    font-weight: bold;
+    color: #ffffff; /* White text for all badges */
+    padding: 4px 10px;
+    border-radius: var(--border-radius-lg); /* More rounded corners */
+    align-self: flex-start;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4); /* Shadow for readability */
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+/* Default/Fallback Role Style */
+.user-info-display .user-role {
+    background: linear-gradient(45deg, #6c757d, #495057); /* Gray gradient */
+}
+
+/* Owner Role Style (Premium) */
+.user-info-display.role-owner .user-role {
+    background: linear-gradient(45deg, #FFD700, #FDBB2D); /* Gold gradient */
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+    border-color: #FFD700;
+}
+
+/* Manager Role Style (مدير عام) */
+.user-info-display.role-manager .user-role {
+    background: linear-gradient(45deg, #4e54c8, #8f94fb); /* Purple gradient */
+}
+
+/* Accountant Role Style (محاسب) */
+.user-info-display.role-accountant .user-role {
+    background: linear-gradient(45deg, #007bff, #0056b3); /* Blue gradient */
+}
+
+/* Cashier Role Style (كاشير) */
+.user-info-display.role-cashier .user-role {
+    background: linear-gradient(45deg, #28a745, #1e7e34); /* Green gradient */
+}
+
+/* Helper to align icon and name */
+.user-name-wrapper {
+    display: flex;
+    align-items: center;
+}
+
+/* Styling for the crown icon */
+.user-role-icon {
+    color: #FFD700; /* Gold color */
+    margin-left: 8px; /* Space between icon and name */
+    font-size: 1em;
+    filter: drop-shadow(0 0 3px rgba(0,0,0,0.5));
+}
+/* --- END: Redesigned User Role Badges --- */
+
+
+.main-navigation { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 8px; 
+    overflow-y: auto;
+    flex-grow: 1;
+}
+.nav-btn { display: flex; align-items: center; gap: 15px; padding: 12px 15px; border-radius: var(--border-radius-md); font-size: 1.1em; text-align: right; background: none; border: none; color: var(--color-text-muted); width: 100%; transition: var(--transition-speed) ease; }
+.nav-btn .icon { font-size: 1.2em; width: 25px; text-align: center; }
+.nav-btn:hover { background-color: var(--color-primary-light); color: var(--color-primary); }
+.nav-btn.active { background-color: var(--color-primary); color: white; font-weight: bold; }
+.sidebar-shift-section { 
+    margin-top: 20px;
+    padding-top: 20px; 
+    border-top: 1px solid var(--color-border); 
+    text-align: center;
+    flex-shrink: 0;
+}
+#shift-status { font-weight: bold; margin-bottom: 10px; }
+#shift-btn { width: 100%; }
+.sidebar-footer { 
+    padding-top: 20px; 
+    border-top: 1px solid var(--color-border); 
+    flex-shrink: 0;
+}
+.theme-switcher-container { display: flex; justify-content: center; margin-bottom: 15px; gap: 10px; }
+#theme-switcher, #sound-toggle-btn { width: 50px; height: 50px; border-radius: 50%; font-size: 1.5em; display: flex; align-items: center; justify-content: center; padding: 0; }
+#logout-btn { background-color: var(--color-primary-light); color: var(--color-primary); margin-bottom: 15px; }
+#logout-btn:hover { background-color: var(--color-danger); color: white; }
+.dev-info { font-size: 0.8em; text-align: center; color: var(--color-text-muted); }
+.dev-info a { color: var(--color-primary); text-decoration: none; }
+
+.content-wrapper-container {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.page-header {
+    flex-shrink: 0;
+    padding: 10px 30px;
+    background: var(--color-surface);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    justify-content: center; /* MODIFICATION: Re-centered the clock */
+    align-items: center;
+}
+#live-datetime { text-align: center; }
+#live-time { font-size: 1.8em; font-weight: bold; }
+#live-time .ampm { font-size: 0.6em; font-weight: normal; margin-right: 5px; }
+#live-date { color: var(--color-text-muted); }
+
+.content-area { flex-grow: 1; overflow-y: auto; padding: 20px; }
+
+.btn { padding: 12px 24px; border: none; border-radius: var(--border-radius-md); font-size: 1em; font-weight: bold; transition: all 0.2s ease; }
+.btn-primary { background-color: var(--color-primary); color: white; }
+.btn-primary:hover { background-color: var(--color-primary-dark); }
+.btn-primary:disabled { background-color: var(--color-text-muted); cursor: not-allowed; }
+.btn-secondary { background-color: var(--color-surface-solid); color: var(--color-text); border: 1px solid var(--color-border); }
+.btn-secondary:hover { background-color: var(--color-bg); }
+.btn-danger { background-color: var(--color-danger); color: white; }
+.btn-danger:hover { opacity: 0.8; }
+.fa-solid, .fas { font-weight: 900; }
+.icon { margin-left: 8px; }
+
+#app-loader {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: var(--color-bg);
+}
+
+.loader-spinner {
+    border: 5px solid var(--color-primary-light);
+    border-top: 5px solid var(--color-primary);
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+#app-loader p {
+    color: var(--color-text-muted);
+    font-size: 1.2em;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loader-sm {
+    border: 2px solid var(--color-primary-light);
+    border-top: 2px solid var(--color-primary);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 5px;
+}
+
+#loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    color: white;
+    font-size: 1.2em;
+    gap: 15px;
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out, background-color 0.2s ease-in-out;
+    pointer-events: none;
+}
+
+#loading-overlay.visible {
+    display: flex;
+    pointer-events: auto;
+}
+
+#loading-overlay.opaque {
+    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+#loading-overlay .loader-spinner {
+    border: 8px solid #f3f3f3;
+    border-top: 8px solid var(--color-primary);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-surface-solid);
+    border-radius: var(--border-radius-md);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-primary);
+    border-radius: var(--border-radius-md);
+    border: 2px solid var(--color-surface-solid);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary-dark);
+}
+
+body.dark-mode ::-webkit-scrollbar-track {
+    background: var(--color-surface);
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb {
+    background: var(--color-primary-light);
+    border: 2px solid var(--color-surface);
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+}
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-primary);
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end; /* For RTL layout */
+}
+
+.user-details .user-name {
+    font-weight: bold;
+    font-size: 1rem;
+    color: var(--color-text);
+}
+
+.role-badge {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 12px;
+    color: #fff;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+.role-badge.admin {
+    background-color: var(--color-danger);
+}
+
+.role-badge.cashier {
+    background-color: #f5a623;
+}
+
+/* =============================================== */
+/* START: LOGIN PAGE STYLES - RESTRUCTURED         */
+/* =============================================== */
+
+/* This style applies to the body of login.html only */
+body.login-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    padding: 20px; /* Add some padding for smaller screens */
+}
+
+.login-container {
+    width: 100%;
+    max-width: 900px;
+    margin: auto;
+}
+
+.login-box {
+    background-color: var(--color-surface);
+    padding: 40px;
+    border-radius: 45px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    
+    /* Flexbox for layout control */
+    display: flex;
+    flex-direction: column;
+    
+    /* Set height constraints to prevent overflow */
+    height: 90vh;
+    max-height: 750px;
+}
+
+.login-box h1 {
+    color: var(--color-text);
+    font-size: 2.5em;
+    font-weight: 800;
+    margin-top: 0;
+    margin-bottom: 20px;
+    flex-shrink: 0; /* Prevent header from shrinking */
+}
+
+#saved-users-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    padding: 15px;
+    
+    /* Crucial for layout */
+    flex-grow: 1; /* Allows this container to take up available space */
+    overflow-y: auto; /* Enables scrolling when content overflows */
+    min-height: 0; /* Fix for flexbox overflow issue */
+    margin-bottom: 20px; /* Space between users and form */
+}
+
+.user-card {
+    cursor: pointer;
+    padding: 15px;
+    border-radius: 20px;
+    border: 2px solid transparent;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    width: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    background-color: var(--color-bg);
+}
+
+.user-card:hover {
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transform: translateY(-5px);
+}
+
+.user-card.selected {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-light);
+    transform: translateY(-5px);
+    box-shadow: 0 0 20px var(--color-primary-light);
+}
+
+.user-card .user-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid var(--color-surface-solid);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.user-card .user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-card.selected .user-avatar {
+    border-color: var(--color-primary);
+}
+
+.user-card .user-name {
+    font-weight: 700;
+    color: var(--color-text);
+    font-size: 1.1em;
+    margin-top: 5px;
+    transition: color 0.3s ease;
+}
+
+.user-card.selected .user-name {
+    color: var(--color-primary);
+}
+
+#login-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0; /* Prevent form from shrinking */
+}
+
+#login-form .form-group {
+    width: 100%;
+    max-width: 350px;
+    position: relative;
+    margin-bottom: 15px;
+}
+
+#password {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 2px solid var(--color-border);
+    font-size: 1.2em;
+    text-align: center;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+#password::placeholder {
+    color: var(--color-text-muted);
+}
+
+#password:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px var(--color-primary-light);
+    outline: none;
+    background-color: var(--color-surface);
+}
+
+#error-message {
+    color: var(--color-danger);
+    min-height: 20px;
+    margin-bottom: 10px;
+    font-weight: bold;
+    font-size: 0.9em;
+}
+
+#login-form .btn-primary {
+    padding: 15px 40px;
+    border-radius: 12px;
+    font-size: 1.2em;
+    font-weight: bold;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+    width: 100%;
+    max-width: 350px;
+}
+
+#login-form .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+#login-form .btn-primary:disabled {
+    box-shadow: none;
+    transform: none;
+}
+
+/* =============================================== */
+/* END: LOGIN PAGE STYLES                          */
+/* =============================================== */
+
+
+.table-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-border);
+}
+
+.avatar-selection-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    max-height: 150px;
+    overflow-y: auto;
+    background-color: var(--color-bg);
+}
+
+.avatar-option {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all 0.2s ease-in-out;
+}
+
+.avatar-option:hover {
+    transform: scale(1.1);
+}
+
+.avatar-option.selected {
+    border-color: var(--color-primary);
+    transform: scale(1.1);
+    box-shadow: 0 0 10px var(--color-primary-light);
+}
+
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 0.8em;
+    font-weight: bold;
+    color: white;
+}
+
+.status-active {
+    background-color: #28a745;
+}
+
+.status-inactive {
+    background-color: #6c757d;
+}
+
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1001; 
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto; 
+    background-color: rgba(0,0,0,0.6);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background-color: var(--color-surface);
+    margin: 5% auto;
+    padding: 30px;
+    border: 1px solid var(--color-border);
+    width: 90%;
+    max-width: 600px;
+    border-radius: 15px;
+    box-shadow: var(--shadow-xl);
+    position: relative;
+}
+
+.close-button {
+    color: #aaa;
+    position: absolute;
+    left: 25px;
+    top: 15px;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: var(--color-danger);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.feature-toggle-container {
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: 20px;
+    margin-bottom: 20px;
+    background-color: var(--color-surface);
+}
+
+.feature-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.feature-header h3 {
+    margin: 0;
+    color: var(--color-text);
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+}
+
+input:checked + .slider {
+    background-color: var(--color-primary);
+}
+
+input:focus + .slider {
+    box-shadow: 0 0 1px var(--color-primary);
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+.slider.round {
+    border-radius: 34px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
+}
+
+.feature-content {
+    display: none;
+    padding-top: 15px;
+    border-top: 1px solid var(--color-border);
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.radio-group {
+    display: flex;
+    gap: 15px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: 10px;
+    background-color: var(--color-bg);
+}
+
+.radio-group input[type="radio"] {
+    display: none;
+}
+
+.radio-group label {
+    flex: 1;
+    text-align: center;
+    padding: 12px 20px;
+    border-radius: var(--border-radius-md);
+    transition: all 0.3s ease;
+    font-weight: bold;
+    color: var(--color-text-muted);
+    border: 2px solid transparent;
+}
+
+.radio-group input[type="radio"]:checked + label {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.radio-group label:hover {
+    background-color: var(--color-surface-solid);
+    color: var(--color-text);
+}
+
+/* --- START: Hide number input arrows --- */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type=number] {
+  /* START: FIX for compatibility warning */
+  -moz-appearance: textfield;
+  appearance: textfield;
+  /* END: FIX */
+}
+/* --- END: Hide number input arrows --- */

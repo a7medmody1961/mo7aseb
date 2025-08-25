@@ -1,0 +1,100 @@
+<div class="management-container">
+    <h1><i class="fas fa-history"></i> سجل الورديات</h1>
+
+    <div class="controls-bar">
+        <div class="filter-buttons">
+            <button class="btn filter-btn active" data-filter="today">اليوم</button>
+            <button class="btn filter-btn" data-filter="last7days">آخر 7 أيام</button>
+            <button class="btn filter-btn" data-filter="thismonth">هذا الشهر</button>
+            <button class="btn filter-btn" data-filter="thisyear">هذه السنة</button>
+        </div>
+        <div class="date-range-picker-container">
+            <i class="fas fa-calendar-alt"></i>
+            <input type="text" id="date-range-picker" placeholder="تحديد نطاق تاريخ مخصص">
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-controls">
+            <h2>قائمة الورديات المغلقة</h2>
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="ابحث باسم المستخدم..." class="search-input">
+            </div>
+        </div>
+
+        <table id="shifts-table" class="management-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>المستخدم</th>
+                    <th>وقت البدء</th>
+                    <th>وقت الانتهاء</th>
+                    <th>نقدية البداية</th>
+                    <th>نقدية النهاية</th>
+                    <th>إجمالي المبيعات</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="shifts-table-body">
+            </tbody>
+        </table>
+        
+        <div id="pagination-container" class="pagination-controls">
+        </div>
+    </div>
+</div>
+
+<div id="shiftDetailsModal" class="modal">
+    <div class="modal-content large-modal">
+        <div class="modal-header">
+            <h2>تفاصيل الوردية #<span id="modalShiftId"></span></h2>
+            <button class="close-btn" id="close-shift-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="shift-summary-details">
+                <p><strong>المستخدم:</strong> <span id="detailUsername"></span></p>
+                <p><strong>وقت البدء:</strong> <span id="detailStartTime"></span></p>
+                <p><strong>وقت الانتهاء:</strong> <span id="detailEndTime"></span></p>
+                <p><strong>نقدية البداية:</strong> <span id="detailStartingCash"></span></p>
+                <p><strong>نقدية النهاية:</strong> <span id="detailEndingCash"></span></p>
+                <p><strong>إجمالي المبيعات:</strong> <span id="detailTotalSales"></span></p>
+            </div>
+
+            <h3>المبيعات خلال الوردية:</h3>
+            <div class="table-container compact">
+                <table class="management-table">
+                    <thead>
+                        <tr>
+                            <th>معرف البيع</th>
+                            <th>العميل</th>
+                            <th>المبلغ الكلي</th>
+                            <th>طريقة الدفع</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shift-sales-table-body"></tbody>
+                </table>
+            </div>
+
+            <h3>المصروفات خلال الوردية:</h3>
+            <div class="table-container compact">
+                <table class="management-table">
+                    <thead>
+                        <tr>
+                            <th>الوصف</th>
+                            <th>المبلغ</th>
+                            <th>الفئة</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shift-expenses-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="form-actions" style="padding: 20px;">
+            <button class="btn btn-secondary" id="print-shift-details-btn"><i class="fas fa-print"></i> طباعة</button>
+            <button class="btn btn-secondary" id="cancel-shift-modal-btn">إغلاق</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المستخدمين</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/management.css">
+    <link rel="stylesheet" href="../styles/avatars.css">
+    <link rel="stylesheet" href="../scripts/lib/all.min.css">
+</head>
+<body>
+    <div class="management-container">
+        <h1>إدارة المستخدمين</h1>
+
+        <div class="page-actions">
+            <button id="add-user-btn" class="btn btn-primary"><i class="fa-solid fa-plus"></i> إضافة مستخدم جديد</button>
+        </div>
+
+        <div class="table-container">
+            <div class="table-controls">
+                <h2>قائمة المستخدمين</h2>
+                <div class="search-box">
+                    <input type="text" id="search-input" class="search-input" placeholder="ابحث عن مستخدم...">
+                </div>
+            </div>
+            
+            <table id="users-table" class="management-table">
+                <thead>
+                    <tr>
+                        <th>الصورة الرمزية</th>
+                        <th>اسم المستخدم</th>
+                        <th>الدور</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+            
+            <div id="pagination-container" class="pagination-controls">
+            </div>
+        </div>
+    </div>
+
+    <div id="user-modal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h2 id="modal-title">إضافة مستخدم جديد</h2>
+                <button class="close-btn" title="إغلاق">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="user-form">
+                    <input type="hidden" id="user-id">
+                    <input type="hidden" id="user-avatar">
+
+                    <div class="form-grid-columns-2">
+                        <div class="form-column">
+                            <div class="form-group">
+                                <label for="username">اسم المستخدم:</label>
+                                <input type="text" id="username" name="username" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="password">كلمة المرور:</label>
+                                <input type="password" id="password" name="password">
+                            </div>
+                            <div class="form-group">
+                                <label for="role">اسم الدور:</label>
+                                <input type="text" id="role" name="role" placeholder="يقترح تلقائياً بناءً على الصلاحيات" required>
+                                </div>
+                            <div class="form-group">
+                                <label>الصورة الرمزية:</label>
+                                <div class="avatar-selection-container">
+                                    <div class="avatar-preview-wrapper">
+                                        <div id="avatar-preview" class="avatar-preview"></div>
+                                    </div>
+                                    <div id="avatar-options-wrapper" class="avatar-options-wrapper">
+                                    </div>
+                                    <input type="file" id="avatar-upload" accept="image/*" style="display: none;">
+                                    <button type="button" id="upload-avatar-btn" class="btn btn-secondary">
+                                        <i class="fas fa-upload"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-column">
+                            <div class="permissions-container">
+                                <h3>صلاحيات الوصول للصفحات</h3>
+                                <div id="permissions-grid" class="permissions-grid">
+                                    <!-- START: تم التعديل هنا -->
+                                    <div class="permission-item"><input type="checkbox" id="perm-pos" data-page="pos"><label for="perm-pos">نقطة البيع</label></div>
+                                    <!-- END: تم التعديل هنا -->
+                                    <div class="permission-item"><input type="checkbox" id="perm-manage-products" data-page="manage-products"><label for="perm-manage-products">إدارة المنتجات</label></div>
+                                    <div class="permission-item"><input type="checkbox" id="perm-manage-customers" data-page="manage-customers"><label for="perm-manage-customers">إدارة العملاء</label></div>
+                                    <div class="permission-item"><input type="checkbox" id="perm-manage-expenses" data-page="manage-expenses"><label for="perm-manage-expenses">إدارة المصروفات</label></div>
+                                    <div class="permission-item"><input type="checkbox" id="perm-reports" data-page="reports"><label for="perm-reports">المبيعات والفواتير</label></div>
+                                    <div class="permission-item"><input type="checkbox" id="perm-manage-users" data-page="manage-users"><label for="perm-manage-users">إدارة المستخدمين</label></div>
+                                    <div class="permission-item"><input type="checkbox" id="perm-manage-salespersons" data-page="manage-salespersons"><label for="perm-manage-salespersons">إدارة البائعين</label></div>
+                                    <div class="permission-item"><input type="checkbox" id="perm-settings" data-page="settings"><label for="perm-settings">الإعدادات</label></div>
+                                    <div class="permission-item"><input type="checkbox" id="perm-shift-history" data-page="shift-history"><label for="perm-shift-history">سجل الورديات</label></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> حفظ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقارير التحليلية</title>
+</head>
+<body>
+    <div class="management-container">
+        <h1>التقارير التحليلية</h1>
+
+        <div class="controls-bar">
+            <div class="filter-buttons">
+                <button class="btn filter-btn active" data-filter="today">اليوم</button>
+                <button class="btn filter-btn" data-filter="last7days">آخر 7 أيام</button>
+                <button class="btn filter-btn" data-filter="thismonth">هذا الشهر</button>
+                <button class="btn filter-btn" data-filter="thisyear">هذه السنة</button>
+            </div>
+            <div class="date-range-picker-container">
+                <i class="fas fa-calendar-alt"></i>
+                <input type="text" id="date-range-picker" placeholder="تحديد نطاق تاريخ مخصص">
+            </div>
+        </div>
+
+        <div class="form-container" style="margin-top: 20px;">
+            <h2>نظرة عامة</h2>
+            <div class="kpi-container">
+                <div class="kpi-card"><h4>عدد الفواتير</h4><span id="total-invoices">0</span></div>
+                <div class="kpi-card"><h4>إجمالي المبيعات</h4><span id="total-revenue">0.00</span></div>
+                <div class="kpi-card cost-of-goods-sold"><h4>تكلفة المنتجات المباعة</h4><span id="cost-of-goods-sold">0.00</span></div>
+                <div class="kpi-card gross-profit"><h4>صافي الربح</h4><span id="gross-profit">0.00</span></div>
+                <div class="kpi-card total-expenses"><h4>المصروفات</h4><span id="total-expenses">0.00</span></div>
+                <div class="kpi-card net-profit-after-expenses"><h4>صافي الربح بعد المصروفات</h4><span id="net-profit-after-expenses">0.00</span></div>
+            </div>
+        </div>
+
+        <div class="chart-container" style="margin-top: 20px;">
+            <h2>تحليل ساعات الذروة</h2>
+            <canvas id="peak-hours-chart"></canvas>
+        </div>
+
+        <div class="table-container" style="margin-top: 20px;">
+            <h2>المنتجات الأكثر مبيعاً</h2>
+            <table id="best-sellers-table" class="management-table"><thead><tr><th>المنتج</th><th>الكمية المباعة</th></tr></thead><tbody></tbody></table>
+        </div>
+
+        <div class="table-container" style="margin-top: 20px;">
+            <h2>أداء الكاشير</h2>
+            <table id="cashier-performance-table" class="management-table"><thead><tr><th>الكاشير</th><th>عدد الفواتير</th><th>إجمالي المبيعات</th></tr></thead><tbody></tbody></table>
+        </div>
+
+        <div class="table-container" style="margin-top: 20px;">
+            <div class="table-controls">
+                <h2>قائمة المبيعات التفصيلية</h2>
+                <div class="search-box">
+                    <input type="text" id="invoice-search-input" placeholder="البحث برقم الفاتورة أو اسم العميل..." class="search-input">
+                </div>
+            </div>
+            <table id="sales-table" class="management-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>الكاشير</th>
+                        <th>العميل</th>
+                        <th>الحالة</th>
+                        <th>الإجمالي</th>
+                        <th>الدفع</th>
+                        <th>التاريخ</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div id="pagination-container" class="pagination-controls">
+                </div>
+        </div>
+    </div>
+
+    <div id="partial-refund-modal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>إرجاع جزئي للفاتورة <span id="refund-modal-invoice-id"></span></h2>
+                <button class="close-btn" id="close-refund-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="refund-summary-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <span>إجمالي الفاتورة:</span><span id="refund-modal-total-amount" class="text-info">0.00</span>
+                    <span>المبلغ المرتجع:</span><span id="refund-modal-refund-amount" class="text-danger">0.00</span>
+                </div>
+                <hr>
+                <table class="management-table">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>الكمية المباعة</th>
+                            <th>سعر الوحدة</th>
+                            <th>الكمية للإرجاع</th>
+                        </tr>
+                    </thead>
+                    <tbody id="refund-items-table-body">
+                    </tbody>
+                </table>
+            </div>
+            <div class="form-actions" style="padding: 20px;">
+                <button class="btn btn-secondary" id="cancel-partial-refund-btn">إلغاء</button>
+                <button class="btn btn-danger" id="confirm-full-refund-btn">إرجاع كامل</button>
+                <button class="btn btn-primary" id="confirm-partial-refund-btn">تأكيد الإرجاع</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

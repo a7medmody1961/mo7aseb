@@ -1,0 +1,73 @@
+/* --- Custom Dropdown --- */
+.custom-select-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    font-family: var(--font-main);
+}
+
+/* This hides the original select element */
+.custom-select-wrapper select {
+    display: none;
+}
+
+.select-selected {
+    background-color: var(--color-surface-solid);
+    color: var(--color-text);
+    padding: 12px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all var(--transition-speed) ease;
+}
+
+.select-selected:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-bg);
+}
+
+.select-selected.select-arrow-active {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.select-selected::after {
+    content: "\f078"; /* Font Awesome Angle Down */
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    margin-right: 10px;
+    transition: transform var(--transition-speed) ease;
+}
+
+.select-selected.select-arrow-active::after {
+    transform: rotate(180deg);
+}
+
+.select-items {
+    position: absolute;
+    background-color: var(--color-surface-solid);
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 99;
+    border: 1px solid var(--color-border);
+    border-top: none;
+    border-radius: 0 0 var(--border-radius-md) var(--border-radius-md);
+    max-height: 200px;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    display: none; /* Hidden by default */
+}
+
+.select-items div {
+    color: var(--color-text-muted);
+    padding: 12px 16px;
+    transition: all var(--transition-speed) ease;
+}
+
+.select-items div:hover, .same-as-selected {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+}
