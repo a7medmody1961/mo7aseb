@@ -7,9 +7,6 @@ const db = require('../../database');
 function initializeSalespersonHandlers(ipcMain) {
     console.log("Initializing Salesperson IPC handlers...");
 
-    /**
-     * معدل: جلب البائعين مع إحصائياتهم ودعم تقسيم الصفحات والبحث (لصفحة الإدارة).
-     */
     ipcMain.handle('salespersons:get', async (event, { page = 1, limit = 10, searchTerm = '' }) => {
         try {
             const offset = (page - 1) * limit;
@@ -49,20 +46,15 @@ function initializeSalespersonHandlers(ipcMain) {
         }
     });
 
-    /**
-     * START: FIX - Re-added handler for the POS view dropdown.
-     * هذه الدالة تجلب كل البائعين النشطين لاستخدامهم في قائمة نقطة البيع.
-     */
     ipcMain.handle('get-all-salespersons', async () => {
         try {
-            const salespersons = db.prepare("SELECT id, name FROM salespersons WHERE is_active = 1 ORDER BY name ASC").all();
+            const salespersons = db.prepare("SELECT id, name, is_active FROM salespersons ORDER BY name ASC").all();
             return { success: true, data: salespersons };
         } catch (error) {
             console.error('Failed to get active salespersons for dropdown:', error.message);
             return { success: false, message: error.message };
         }
     });
-    // END: FIX
 
     ipcMain.handle('add-salesperson', async (event, salespersonData) => {
         try {

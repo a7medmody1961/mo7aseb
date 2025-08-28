@@ -19,7 +19,7 @@
                     <button class="btn active" data-type="dine-in">صالة</button>
                     <button class="btn" data-type="delivery">توصيل</button>
                 </div>
-                <div id="customer-section" style="position: relative;">
+                <div id="customer-info-section" style="position: relative;">
                     <div id="dine-in-customer-form" class="customer-details-form" style="display: block;">
                         <div class="form-group">
                             <label for="dine-in-customer-name">اسم العميل (اختياري)</label>
@@ -59,7 +59,7 @@
                     <div id="customer-search-results"></div>
                 </div>
 
-                <div class="form-group">
+                <div id="salesperson-section" class="form-group">
                     <label for="salesperson-select">البائع المسؤول (اختياري)</label>
                     <div class="custom-select-wrapper">
                         <select id="salesperson-select">
@@ -78,24 +78,22 @@
             <div id="invoice-summary-container">
                 <div class="invoice-summary-grid">
                     <span>المجموع الفرعي</span><span id="sub-total">0.00</span>
-                    <span>الضريبة</span><span id="vat-total">0.00</span>
-                    
-                    <!-- START: MODIFICATION - إضافة أغلفة ID للصفوف -->
-                    <div id="service-row"
+                    <div id="vat-row" class="summary-row-full">
+                        <span>الضريبة</span><span id="vat-total">0.00</span>
+                    </div>
+                    <div id="service-row" class="summary-row-full">
                         <span>خدمة</span><span id="service-total">0.00</span>
                     </div>
-                    <div id="delivery-row"
+                    <div id="delivery-row" class="summary-row-full">
                         <span>توصيل</span><span id="delivery-total">0.00</span>
                     </div>
-                    <!-- END: MODIFICATION -->
-
                     <div id="manual-discount-row" class="summary-row-full" style="display: none;">
                         <span>الخصم اليدوي</span>
                         <span id="manual-discount-value">0.00</span>
                     </div>
                 </div>
                 
-                <div class="invoice-actions-row">
+                <div id="invoice-discount-button-container" class="invoice-actions-row">
                     <button class="btn btn-secondary" id="open-invoice-discount-modal-btn">
                         <i class="fa-solid fa-tags"></i> خصم على الفاتورة
                     </button>
@@ -110,7 +108,7 @@
                 </div>
 
                 <div id="loyalty-points-section" class="loyalty-section" style="display: none;">
-                       <div class="loyalty-info">
+                        <div class="loyalty-info">
                         <i class="fa-solid fa-gift"></i>
                         <span>نقاط الولاء المتاحة:</span>
                         <span id="customer-loyalty-points" class="loyalty-points-display">0 نقطة</span>
@@ -119,7 +117,7 @@
                         <label for="apply-loyalty-discount">تطبيق الخصم</label>
                         <input type="checkbox" id="apply-loyalty-discount" class="loyalty-checkbox">
                     </div>
-                       <div id="loyalty-discount-display" style="display: none;">
+                        <div id="loyalty-discount-display" style="display: none;">
                         <span>قيمة الخصم:</span>
                         <span id="loyalty-discount-value" class="loyalty-points-display">0.00</span>
                     </div>
@@ -187,5 +185,63 @@
             <input type="number" id="item-discount-input" class="form-input" placeholder="0" min="0">
         </div>
         <button id="apply-item-discount-btn" class="btn btn-primary">تطبيق الخصم</button>
+    </div>
+</div>
+
+<div id="variant-selection-modal" class="modal">
+    <div class="modal-content large">
+        <div class="modal-header">
+            <h2 id="variant-modal-title">اختر الحجم</h2>
+            <button class="close-button" id="close-variant-modal-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="variant-options-container" class="variant-options-grid">
+                </div>
+        </div>
+    </div>
+</div>
+
+<div id="weighted-product-modal" class="modal">
+    <div class="modal-content large">
+        <div class="modal-header">
+            <h2 id="weighted-modal-title">إدخال الوزن</h2>
+            <button class="close-button" id="close-weighted-modal-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="weight-input-container">
+                <div class="weight-presets-grid">
+                    <button class="btn btn-secondary weight-preset-btn" data-weight="0.125">ثمن كيلو</button>
+                    <button class="btn btn-secondary weight-preset-btn" data-weight="0.25">ربع كيلو</button>
+                    <button class="btn btn-secondary weight-preset-btn" data-weight="0.5">نصف كيلو</button>
+                    <button class="btn btn-secondary weight-preset-btn" data-weight="0.75">كيلو إلا ربع</button>
+                    <button class="btn btn-secondary weight-preset-btn" data-weight="1">كيلو كامل</button>
+                </div>
+                <div class="custom-weight-section">
+                    <div class="display-container">
+                        <input type="number" id="weight-input" class="weight-display" placeholder="0.000" step="0.001">
+                        <span class="unit-label">كيلو</span>
+                    </div>
+                    <div class="numpad">
+                        <button class="numpad-btn">7</button>
+                        <button class="numpad-btn">8</button>
+                        <button class="numpad-btn">9</button>
+                        <button class="numpad-btn">4</button>
+                        <button class="numpad-btn">5</button>
+                        <button class="numpad-btn">6</button>
+                        <button class="numpad-btn">1</button>
+                        <button class="numpad-btn">2</button>
+                        <button class="numpad-btn">3</button>
+                        <button class="numpad-btn">.</button>
+                        <button class="numpad-btn">0</button>
+                        <button class="numpad-btn" id="numpad-backspace"><i class="fa-solid fa-delete-left"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="add-weighted-item-btn" class="btn btn-primary btn-large">
+                <i class="fa-solid fa-plus"></i> إضافة للفاتورة
+            </button>
+        </div>
     </div>
 </div>

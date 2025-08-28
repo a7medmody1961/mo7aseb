@@ -27,17 +27,11 @@ function initializeAllHandlers(ipcMain, getMainWindow) {
     reportHandlers(ipcMain);
     customerHandlers(ipcMain);
     licenseHandlers(ipcMain);
-    // This line correctly initializes our updated expense handlers
     expenseHandlers(ipcMain); 
     excelHandler(ipcMain, getMainWindow);
     hardwareHandler(ipcMain);
     salespersonHandlers(ipcMain); 
-    
-    // --- بداية التعديل ---
-    // تم تمرير getMainWindow إلى معالج الصور
-    // ليتمكن من فتح نوافذ الحوار المتعلقة بالنافذة الرئيسية
     imageHandler(ipcMain, getMainWindow);
-    // --- نهاية التعديل ---
 
     console.log("...All handlers initialized successfully.");
 }

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, dialog, screen } = require('electron'); // تم إضافة screen
+const { app, BrowserWindow, ipcMain, shell, dialog, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const db = require('./database');
@@ -7,6 +7,26 @@ const { initializeAllHandlers } = require('./src/main-process');
 let mainWindow = null;
 let loginWindow = null;
 let loggedInUser = null;
+
+async function clearCacheOnExit() {
+    console.log('Clearing application cache on exit...');
+    try {
+        const anyWindow = BrowserWindow.getAllWindows()[0];
+        if (anyWindow) {
+            const ses = anyWindow.webContents.session;
+            await ses.clearCache();
+            console.log('Cache cleared successfully.');
+        }
+    } catch (error) {
+        console.error('Failed to clear cache:', error);
+    }
+}
+
+app.on('before-quit', async (event) => {
+    event.preventDefault();
+    await clearCacheOnExit();
+    app.exit();
+});
 
 app.on('session-created', (currentSession) => {
     currentSession.webRequest.onHeadersReceived((details, callback) => {
@@ -36,7 +56,10 @@ function createMainWindow() {
         height: 768,
         minWidth: 1100,
         minHeight: 750,
-        webPreferences: { preload: path.join(__dirname, 'preload.js') },
+        webPreferences: {
+            preload: path.join(__dirname, 'preload.js'),
+            cache: false // <--- [التعديل الأول]
+        },
         icon: path.join(__dirname, 'src/assets/icons/icon.png'),
         show: false,
         backgroundColor: '#0f172a'
@@ -52,25 +75,21 @@ function createLoginWindow() {
         return;
     }
 
-    // --- بداية التعديل ---
-    // الحصول على أبعاد الشاشة الرئيسية
     const { width, height } = screen.getPrimaryDisplay().workAreaSize;
 
     loginWindow = new BrowserWindow({
-        // تعيين عرض النافذة إلى 60% من عرض الشاشة
         width: Math.floor(width * 0.6),
-        // تعيين ارتفاع النافذة إلى 75% من ارتفاع الشاشة
         height: Math.floor(height * 0.75),
-        // إضافة حد أدنى للعرض والارتفاع
         minWidth: 800,
         minHeight: 600,
-        // السماح للمستخدم بتغيير حجم النافذة
         resizable: true,
         frame: true,
-        webPreferences: { preload: path.join(__dirname, 'preload.js') },
+        webPreferences: {
+            preload: path.join(__dirname, 'preload.js'),
+            cache: false // <--- [التعديل الثاني]
+        },
         show: false,
     });
-    // --- نهاية التعديل ---
 
     loginWindow.loadFile(path.join(__dirname, 'src', 'views', 'login.html'));
     loginWindow.once('ready-to-show', () => loginWindow.show());
@@ -83,7 +102,10 @@ function createLicenseWindow() {
         height: 450,
         resizable: false,
         frame: true,
-        webPreferences: { preload: path.join(__dirname, 'preload.js') }
+        webPreferences: {
+            preload: path.join(__dirname, 'preload.js'),
+            cache: false // <--- [التعديل الثالث]
+        }
     });
     licenseWindow.loadFile(path.join(__dirname, 'src', 'views', 'license.html'));
 }

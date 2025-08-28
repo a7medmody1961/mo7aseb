@@ -24,6 +24,9 @@ export function init(appSettings, currentUser, addListener) {
 
     // نوع المتجر
     const storeTypeRadios = document.querySelectorAll('input[name="storeType"]');
+    
+    // (جديد) أنواع المنتجات
+    const productTypeRadios = document.querySelectorAll('input[name="productType"]');
 
     // إعدادات الصالة
     const enableDineInTaxesToggle = document.getElementById('enableDineInTaxes');
@@ -34,6 +37,13 @@ export function init(appSettings, currentUser, addListener) {
     const enableDeliveryTaxesToggle = document.getElementById('enableDeliveryTaxes');
     const deliverySettingsContent = document.getElementById('delivery-settings-content');
     const deliveryInputs = ['deliveryFee', 'vatValueDelivery', 'vatTypeDelivery', 'serviceValueDelivery', 'serviceTypeDelivery'];
+
+    // إعدادات واجهة البيع
+    const enableCustomersToggle = document.getElementById('enableCustomers');
+    const enableSalespersonsToggle = document.getElementById('enableSalespersons');
+    const enableOrderNotesToggle = document.getElementById('enableOrderNotes');
+    const enableInvoiceDiscountToggle = document.getElementById('enableInvoiceDiscount');
+    const enableProductDiscountToggle = document.getElementById('enableProductDiscount');
 
     // إعدادات نقاط الولاء
     const enableLoyaltyPointsToggle = document.getElementById('enableLoyaltyPoints');
@@ -67,24 +77,30 @@ export function init(appSettings, currentUser, addListener) {
             allInputs.forEach(id => {
                 const element = document.getElementById(id);
                 if (element && settings.hasOwnProperty(id)) {
-                    // --- بداية التعديل ---
                     if (element.tagName === 'SELECT') {
-                        // استخدم الدالة الجديدة لتحديث القوائم المنسدلة المخصصة
                         updateCustomDropdownValue(id, settings[id]);
                     } else {
-                        // الطريقة القديمة للحقول الأخرى
                         element.value = settings[id];
                     }
-                    // --- نهاية التعديل ---
                 }
             });
 
             const storeType = settings.storeType || 'dine-in';
             document.querySelector(`input[name="storeType"][value="${storeType}"]`).checked = true;
             
+            // (جديد) تحميل إعداد نوع المنتج
+            const productType = settings.productType || 'standard';
+            document.querySelector(`input[name="productType"][value="${productType}"]`).checked = true;
+
             enableDineInTaxesToggle.checked = settings.enableDineInTaxes === 'true' || settings.enableDineInTaxes === true;
             enableDeliveryTaxesToggle.checked = settings.enableDeliveryTaxes === 'true' || settings.enableDeliveryTaxes === true;
             enableLoyaltyPointsToggle.checked = settings.enableLoyaltyPoints === 'true' || settings.enableLoyaltyPoints === true;
+
+            enableCustomersToggle.checked = settings.enableCustomers === 'true' || settings.enableCustomers === true;
+            enableSalespersonsToggle.checked = settings.enableSalespersons === 'true' || settings.enableSalespersons === true;
+            enableOrderNotesToggle.checked = settings.enableOrderNotes === 'true' || settings.enableOrderNotes === true;
+            enableInvoiceDiscountToggle.checked = settings.enableInvoiceDiscount === 'true' || settings.enableInvoiceDiscount === true;
+            enableProductDiscountToggle.checked = settings.enableProductDiscount === 'true' || settings.enableProductDiscount === true;
 
             updateStoreTypeVisibility();
             setupFeatureToggle(enableDineInTaxesToggle, dineInSettingsContent);
@@ -93,7 +109,7 @@ export function init(appSettings, currentUser, addListener) {
 
         } catch (error) {
             console.error('Failed to load settings:', error);
-            Swal.fire('خطأ', 'فشل تحميل الإعدادات.', 'error');
+            Swال.fire('خطأ', 'فشل تحميل الإعدادات.', 'error');
         }
     }
 
@@ -108,10 +124,19 @@ export function init(appSettings, currentUser, addListener) {
         });
 
         updatedSettings.storeType = document.querySelector('input[name="storeType"]:checked').value;
+        
+        // (جديد) حفظ إعداد نوع المنتج
+        updatedSettings.productType = document.querySelector('input[name="productType"]:checked').value;
 
         updatedSettings.enableDineInTaxes = enableDineInTaxesToggle.checked;
         updatedSettings.enableDeliveryTaxes = enableDeliveryTaxesToggle.checked;
         updatedSettings.enableLoyaltyPoints = enableLoyaltyPointsToggle.checked;
+        
+        updatedSettings.enableCustomers = enableCustomersToggle.checked;
+        updatedSettings.enableSalespersons = enableSalespersonsToggle.checked;
+        updatedSettings.enableOrderNotes = enableOrderNotesToggle.checked;
+        updatedSettings.enableInvoiceDiscount = enableInvoiceDiscountToggle.checked;
+        updatedSettings.enableProductDiscount = enableProductDiscountToggle.checked;
 
         try {
             await window.api.updateSettings(updatedSettings);

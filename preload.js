@@ -1,8 +1,16 @@
+// =================================================================
+// START DEBUGGING PRELOAD.JS
+console.log("!!! PRELOAD SCRIPT IS RUNNING - VERSION: NEW-DEBUG-001 !!!");
+// =================================================================
+
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
+    // --- DEBUGGING LOG ---
+    _debug_message: "API Bridge is being created! Version: NEW-DEBUG-001",
+
     // --- General & Auth ---
-    getAppPath: () => ipcRenderer.invoke('get-app-path'), // --- بداية التعديل ---
+    getAppPath: () => ipcRenderer.invoke('get-app-path'),
     getCurrentUser: () => ipcRenderer.invoke('get-current-user'),
     login: (credentials) => ipcRenderer.invoke('login', credentials),
     loginSuccess: (user) => ipcRenderer.send('login-successful', user),
@@ -20,12 +28,15 @@ contextBridge.exposeInMainWorld('api', {
 
     // --- Products ---
     getProducts: (options) => ipcRenderer.invoke('products:get', options),
+    getProductById: (id) => ipcRenderer.invoke('products:get-by-id', id), // <-- [تمت الإضافة هنا]
+    getImagesPath: () => ipcRenderer.invoke('get-images-path'), // <-- [تمت الإضافة هنا]
     addProduct: (product) => ipcRenderer.invoke('products:add', product),
     updateProduct: (product) => ipcRenderer.invoke('products:update', product),
     deleteProduct: (id) => ipcRenderer.invoke('products:delete', id),
     selectImage: () => ipcRenderer.invoke('products:select-image'),
     exportProductsToExcel: () => ipcRenderer.invoke('products:export-excel'),
     importProductsFromExcel: () => ipcRenderer.invoke('products:import-excel'),
+    getProductVariants: (productId) => ipcRenderer.invoke('products:get-variants'),
     downloadProductsTemplate: () => ipcRenderer.invoke('products:download-template'),
 
     // --- Categories ---
@@ -33,14 +44,14 @@ contextBridge.exposeInMainWorld('api', {
     addCategory: (name) => ipcRenderer.invoke('categories:add', name),
     updateCategory: (category) => ipcRenderer.invoke('categories:update', category),
     deleteCategory: (id) => ipcRenderer.invoke('categories:delete', id),
-    
+
     // --- Users ---
     getUsers: (options) => ipcRenderer.invoke('users:get', options),
     addUser: (user) => ipcRenderer.invoke('users:add', user),
     updateUser: (user) => ipcRenderer.invoke('users:update', user),
     deleteUser: (id) => ipcRenderer.invoke('users:delete', id),
     updateUserPermissions: (userId, permissions) => ipcRenderer.invoke('users:updatePermissions', userId, permissions),
-    uploadUserImage: () => ipcRenderer.invoke('upload-user-image'), // --- إضافة جديدة ---
+    uploadUserImage: () => ipcRenderer.invoke('upload-user-image'),
 
     // --- Salespersons ---
     getSalespersons: (options) => ipcRenderer.invoke('salespersons:get', options),
@@ -52,10 +63,10 @@ contextBridge.exposeInMainWorld('api', {
     // --- Sales ---
     finalizeSale: (saleData) => ipcRenderer.invoke('sales:finalize', saleData),
     getSales: (dateRange) => ipcRenderer.invoke('sales:get', dateRange),
-    getSalesById: (invoiceId) => ipcRenderer.invoke('sales:get-by-id', invoiceId), // Assumed from reports.js
+    getSalesById: (invoiceId) => ipcRenderer.invoke('sales:get-by-id', invoiceId),
     getSaleDetails: (saleId) => ipcRenderer.invoke('sales:get-details', saleId),
     processRefund: (data) => ipcRenderer.invoke('sales:process-refund', data),
-    processPartialRefund: (data) => ipcRenderer.invoke('sales:process-partial-refund', data), // Assumed from reports.js
+    processPartialRefund: (data) => ipcRenderer.invoke('sales:process-partial-refund', data),
 
     // --- Reports ---
     getAnalytics: (dateRange) => ipcRenderer.invoke('reports:get-analytics', dateRange),
@@ -70,9 +81,8 @@ contextBridge.exposeInMainWorld('api', {
 
     // --- Expenses (MODIFIED SECTION) ---
     getAllExpensesInRange: (dateRange, searchTerm) => ipcRenderer.invoke('expenses:getAllInRange', dateRange, searchTerm),
-    addExpense: (expense) => ipcRenderer.invoke('expenses:add', expense), // This now handles both add and update
+    addExpense: (expense) => ipcRenderer.invoke('expenses:add', expense),
     deleteExpense: (id) => ipcRenderer.invoke('expenses:delete', id),
-    // 'getExpenses' has been removed as it's no longer used.
 
     // --- Settings ---
     getSettings: () => ipcRenderer.invoke('settings:get'),
@@ -82,7 +92,7 @@ contextBridge.exposeInMainWorld('api', {
     playSound: (soundName) => ipcRenderer.send('play-sound', soundName),
     printContent: (html) => ipcRenderer.invoke('hardware:print', html),
     openCashDrawer: () => ipcRenderer.send('cash-drawer:open'),
-    
+
     // --- App State ---
     AppState: {
         getCurrentUser: () => ipcRenderer.invoke('app-state:get-user'),
@@ -95,7 +105,7 @@ contextBridge.exposeInMainWorld('api', {
     onCategoriesUpdate: (callback) => ipcRenderer.on('categories-updated', () => callback()),
     onSalesUpdate: (callback) => ipcRenderer.on('sales-updated', () => callback()),
     onCustomersUpdate: (callback) => ipcRenderer.on('customers-updated', () => callback()),
-    
+
     on: (channel, callback) => {
         const subscription = (event, ...args) => callback(...args);
         ipcRenderer.on(channel, subscription);
@@ -103,7 +113,7 @@ contextBridge.exposeInMainWorld('api', {
             ipcRenderer.removeListener(channel, subscription);
         };
     },
-    
+
     removeListener: (channel, handler) => {
         ipcRenderer.removeListener(channel, handler);
     },

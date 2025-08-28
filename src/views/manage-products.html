@@ -8,103 +8,173 @@
     </div>
 
     <div id="product-modal" class="modal" style="display: none;">
-        <div class="modal-content">
+        <div class="modal-content modern-form">
             <div class="modal-header">
                 <h2 id="product-form-title">إضافة منتج جديد</h2>
                 <button id="close-product-modal-btn" class="close-button">&times;</button>
             </div>
-            <div class="modal-body">
-                <form id="product-form">
+            <form id="product-form">
+                <div class="modal-body">
                     <input type="hidden" id="product-id">
-                    <div class="form-grid-columns">
-                        <div class="form-group"><label for="name">اسم المنتج</label><input type="text" id="name" required></div>
-                        <div class="form-group"><label for="price">سعر البيع</label><input type="number" id="price" step="0.01" required></div>
-                        <div class="form-group"><label for="cost_price">سعر التكلفة (اختياري)</label><input type="number" id="cost_price" step="0.01"></div>
-                        <div class="form-group"><label for="stock">المخزون (فارغ لغير محدود)</label><input type="number" id="stock"></div>
-                        <div class="form-group"><label for="barcode">الباركود (اختياري)</label><input type="text" id="barcode"></div>
-                        
-                        <div class="form-group">
-                            <label for="category-id">الفئة</label>
-                            <div class="input-with-button">
-                                <!-- START: التعديل هنا -->
-                                <div class="custom-select-wrapper">
-                                    <select id="category-id"></select>
+
+                    <div class="form-section full-width">
+                        <label class="form-section-title">1. اختر نوع المنتج</label>
+                        <div class="radio-group-container">
+                            <div class="radio-option">
+                                <input type="radio" id="type-standard" name="product-type" value="standard" checked>
+                                <label for="type-standard">
+                                    <i class="fa-solid fa-box-archive"></i>
+                                    <strong>منتج عادي</strong>
+                                    <small>منتج بسعر وكمية ثابتة.</small>
+                                </label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="type-variant" name="product-type" value="variant">
+                                <label for="type-variant">
+                                    <i class="fa-solid fa-tags"></i>
+                                    <strong>له أحجام مختلفة</strong>
+                                    <small>منتج له متغيرات (صغير, وسط).</small>
+                                </label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="type-weighted" name="product-type" value="weighted">
+                                <label for="type-weighted">
+                                    <i class="fa-solid fa-weight-scale"></i>
+                                    <strong>يباع بالوزن</strong>
+                                    <small>منتج يباع بالكيلو أو الجرام.</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-columns">
+                        <div class="form-column">
+                            <div class="form-section">
+                                <label class="form-section-title">2. التفاصيل الأساسية</label>
+                                <div class="form-group">
+                                    <label for="name">اسم المنتج</label>
+                                    <input type="text" id="name" required placeholder="مثال: قهوة لاتيه">
                                 </div>
-                                <!-- END: التعديل هنا -->
-                                <button type="button" id="add-category-quick-btn" class="btn btn-secondary" title="إضافة فئة جديدة">
-                                    <i class="fa-solid fa-plus"></i>
-                                </button>
+                                <div id="standard-price-group" class="form-group">
+                                    <div class="form-grid-columns-2">
+                                        <div class="form-group">
+                                            <label for="price">سعر البيع <span class="price-unit-label">(للقطعة)</span></label>
+                                            <input type="number" id="price" step="0.01" required placeholder="0.00">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="cost_price">سعر التكلفة <span class="price-unit-label">(للقطعة)</span></label>
+                                            <input type="number" id="cost_price" step="0.01" placeholder="0.00 (اختياري)">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-grid-columns-2">
+                                     <div class="form-group">
+                                        <label for="stock">المخزون</label>
+                                        <input type="number" id="stock" placeholder="فارغ لغير محدود">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="barcode">الباركود</label>
+                                        <input type="text" id="barcode" placeholder="للمنتج الأساسي">
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="form-group"><label for="shortcut_key">مفتاح الاختصار (حرف واحد)</label><input type="text" id="shortcut_key" maxlength="1"></div>
-                    </div>
-                    <div class="form-group">
-                        <label>نوع عرض المنتج</label>
-                        <div class="radio-group">
-                            <input type="radio" id="display-image" name="display-type" value="image" checked>
-                            <label for="display-image">صورة</label>
-                            <input type="radio" id="display-icon" name="display-type" value="icon">
-                            <label for="display-icon">أيقونة</label>
+                        <div class="form-column">
+                             <div class="form-section">
+                                <label class="form-section-title">3. التنظيم والعرض</label>
+                                <div class="form-grid-columns-2">
+                                    <div class="form-group">
+                                        <label for="category-id">الفئة</label>
+                                        <div class="input-with-button">
+                                            <div class="custom-select-wrapper">
+                                                <select id="category-id"></select>
+                                            </div>
+                                            <button type="button" id="add-category-quick-btn" class="btn btn-secondary" title="إضافة فئة جديدة">
+                                                <i class="fa-solid fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="shortcut_key">مفتاح الاختصار</label>
+                                        <input type="text" id="shortcut_key" maxlength="1" placeholder="حرف واحد فقط">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>طريقة العرض في نقطة البيع</label>
+                                    <div class="radio-group-toggle">
+                                        <input type="radio" id="display-image" name="display-type" value="image" checked>
+                                        <label for="display-image">صورة</label>
+                                        <input type="radio" id="display-icon" name="display-type" value="icon">
+                                        <label for="display-icon">أيقونة</label>
+                                    </div>
+                                </div>
+                                <div id="image-upload-section" class="display-option-content">
+                                    <img id="image-preview" src="" alt="Product Preview" class="image-preview-box">
+                                    <button type="button" id="image-upload-btn" class="btn btn-secondary">اختر صورة...</button>
+                                </div>
+                                <div id="icon-selection-section" class="display-option-content" style="display: none;">
+                                    <div id="icon-preview" class="icon-preview-box">
+                                        <i class="fa-solid fa-question-circle"></i>
+                                    </div>
+                                    <div class="icon-search-wrapper">
+                                        <input type="text" id="product-icon" class="form-input" placeholder="ابحث عن أيقونة (مثال: burger, coffee)">
+                                        <div id="icon-suggestions" class="icon-suggestions-dropdown"></div>
+                                    </div>
+                                </div>
+                             </div>
                         </div>
                     </div>
-                    <div id="image-upload-section" class="form-group">
-                        <label for="image-upload-btn">صورة المنتج</label>
-                        <button type="button" id="image-upload-btn" class="btn btn-secondary">اختر صورة</button>
-                        <img id="image-preview" src="" alt="Product Preview" style="max-width: 100px; max-height: 100px; margin-top: 10px; display: none;">
-                    </div>
-                    <div id="icon-selection-section" class="form-group" style="display: none; position: relative;">
-                        <label for="product-icon">اسم الأيقونة (مثال: برجر، شاي، قهوة)</label>
-                        <input type="text" id="product-icon" class="form-input" placeholder="اكتب اسم الأيقونة للبحث">
-                        <div id="icon-suggestions" class="icon-suggestions-dropdown"></div>
-                        <div id="icon-preview" style="font-size: 48px; margin-top: 10px; text-align: center;">
-                            <i class="fa-solid fa-question-circle"></i>
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">حفظ المنتج</button>
-                        <button type="button" id="clear-form-btn" class="btn btn-secondary">مسح الحقول</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
 
-    <div class="form-container">
-        <h2>إدارة الفئات</h2>
-        <form id="category-form">
-            <input type="hidden" id="category-id-to-edit">
-            <div class="form-grid-columns-2">
-                <div class="form-group">
-                    <label for="category-name">اسم الفئة</label>
-                    <input type="text" id="category-name" required>
+                    <div id="variants-section" class="form-section full-width" style="display: none;">
+                        <label class="form-section-title">4. إدارة الأحجام والأسعار</label>
+                        <div id="variants-container">
+                            </div>
+                        <button type="button" id="add-variant-btn" class="btn btn-secondary"><i class="fa-solid fa-plus"></i> إضافة حجم جديد</button>
+                    </div>
+
                 </div>
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">حفظ الفئة</button>
-                    <button type="button" id="clear-category-form-btn" class="btn btn-secondary">مسح</button>
+                <div class="modal-footer">
+                    <button type="button" id="clear-form-btn" class="btn btn-secondary">إلغاء ومسح الحقول</button>
+                    <button type="submit" class="btn btn-primary">حفظ المنتج</button>
                 </div>
-            </div>
-        </form>
-        <div class="table-container">
-            <h3>قائمة الفئات الحالية</h3>
-            <table id="categories-table" class="management-table">
-                <thead>
-                    <tr>
-                        <th>الاسم</th>
-                        <th>إجراءات</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-            <div id="categories-pagination" class="pagination-controls">
-                <button id="prev-cat-page-btn" class="btn btn-secondary" disabled>السابق</button>
-                <span id="cat-page-info">صفحة 1 من 1</span>
-                <button id="next-cat-page-btn" class="btn btn-secondary" disabled>التالي</button>
-            </div>
+            </form>
         </div>
     </div>
-    
-    <!-- قسم جدول المنتجات (يبقى كما هو) -->
+    <div class="form-container">
+      <h2>إدارة الفئات</h2>
+      <form id="category-form">
+          <input type="hidden" id="category-id-to-edit">
+          <div class="form-grid-columns-2">
+              <div class="form-group">
+                  <label for="category-name">اسم الفئة</label>
+                  <input type="text" id="category-name" required>
+              </div>
+              <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">حفظ الفئة</button>
+                  <button type="button" id="clear-category-form-btn" class="btn btn-secondary">مسح</button>
+              </div>
+          </div>
+      </form>
+      <div class="table-container">
+          <h3>قائمة الفئات الحالية</h3>
+          <table id="categories-table" class="management-table">
+              <thead>
+                  <tr>
+                      <th>الاسم</th>
+                      <th>إجراءات</th>
+                  </tr>
+              </thead>
+              <tbody></tbody>
+          </table>
+          <div id="categories-pagination" class="pagination-controls">
+              <button id="prev-cat-page-btn" class="btn btn-secondary" disabled>السابق</button>
+              <span id="cat-page-info">صفحة 1 من 1</span>
+              <button id="next-cat-page-btn" class="btn btn-secondary" disabled>التالي</button>
+          </div>
+      </div>
+    </div>
+  
     <div class="table-container">
         <div class="table-controls">
             <div class="search-box">

@@ -23,21 +23,19 @@ module.exports = (ipcMain) => {
             `).get(params);
 
             // الاستعلامات الأخرى لا تزال كما هي
-            const sales = db.prepare(`SELECT COUNT(id) as order_count, SUM(total_amount) as total_revenue FROM sales WHERE status = 'completed' AND original_sale_id IS NULL AND created_at BETWEEN ? AND ?`).get(params);
+            const sales = db.prepare(`SELECT COUNT(id) as order_count, SUM(total_amount) as total_revenue FROM sales WHERE status = 'completed' AND created_at BETWEEN ? AND ?`).get(params);
             const expenses = db.prepare(`SELECT SUM(amount) as total_expenses FROM expenses WHERE created_at BETWEEN ? AND ?`).get(params);
             const top_products = db.prepare(`
                 SELECT product_name, SUM(quantity) as total_quantity
                 FROM sale_items si
                 JOIN sales s ON si.sale_id = s.id
-                WHERE s.created_at BETWEEN ? AND ?
+                WHERE s.created_at BETWEEN ? AND ? AND s.status = 'completed'
                 GROUP BY product_name
                 ORDER BY total_quantity DESC LIMIT 5
             `).all(params);
             const cashier_performance = db.prepare(`SELECT u.username, COUNT(s.id) as invoice_count, SUM(s.total_amount) as total_sales FROM sales s JOIN users u ON s.user_id = u.id WHERE s.created_at BETWEEN ? AND ? AND s.status = 'completed' GROUP BY u.username ORDER BY total_sales DESC`).all(params);
             const peak_hours = db.prepare(`SELECT strftime('%H', created_at) as hour, COUNT(id) as sales_count FROM sales WHERE created_at BETWEEN ? AND ? AND status = 'completed' GROUP BY hour ORDER BY hour ASC`).all(params);
-            
-            // --- بداية التعديل ---
-            // تم تصحيح اسم العمود من manual_discount_amount إلى invoice_manual_discount_amount
+
             const manualDiscounts = db.prepare(`SELECT SUM(invoice_manual_discount_amount) as total_manual_discount FROM sales WHERE status = 'completed' AND created_at BETWEEN ? AND ?`).get(params);
             // --- نهاية التعديل ---
 

@@ -2,7 +2,6 @@
     <h1>إعدادات البرنامج</h1>
     <form id="settings-form">
 
-        <!-- الإعدادات العامة -->
         <div class="form-container">
             <h3>الإعدادات العامة</h3>
             <div class="form-grid-columns">
@@ -67,7 +66,6 @@
             </div>
         </div>
 
-        <!-- نوع نشاط المتجر -->
         <div class="form-container">
             <h3>نوع نشاط المتجر</h3>
             <div class="radio-group">
@@ -81,8 +79,25 @@
                 <label for="storeTypeBoth">صالة وتوصيل</label>
             </div>
         </div>
+        
+        <div class="form-container">
+            <h3>إعدادات أنواع المنتجات</h3>
+            <p class="help-text">اختر أنواع المنتجات التي يدعمها متجرك. (قد تتطلب بعض الخيارات إعادة تشغيل البرنامج لتطبيق التغييرات)</p>
+            <div class="radio-group">
+                <input type="radio" id="productTypeStandard" name="productType" value="standard" checked>
+                <label for="productTypeStandard">منتجات عادية فقط</label>
 
-        <!-- إعدادات الصالة -->
+                <input type="radio" id="productTypeVariants" name="productType" value="variants">
+                <label for="productTypeVariants">منتجات ذات أحجام (صغير, وسط..)</label>
+
+                <input type="radio" id="productTypeWeighted" name="productType" value="weighted">
+                <label for="productTypeWeighted">منتجات وزنية (كيلو, جرام..)</label>
+
+                <input type="radio" id="productTypeBoth" name="productType" value="both">
+                <label for="productTypeBoth">دعم الأحجام والأوزان معاً</label>
+            </div>
+        </div>
+
         <div class="form-container feature-toggle-container">
             <div class="feature-header">
                 <h3>الضرائب والرسوم (في الصالة)</h3>
@@ -99,7 +114,6 @@
             </div>
         </div>
 
-        <!-- إعدادات الدليفري -->
         <div class="form-container feature-toggle-container">
             <div class="feature-header">
                 <h3>الضرائب والرسوم (للدليفري)</h3>
@@ -117,7 +131,55 @@
             </div>
         </div>
 
-        <!-- إعدادات نقاط الولاء -->
+        <div class="form-container">
+            <h3>إعدادات واجهة البيع</h3>
+            <div class="feature-toggle-container">
+                <div class="feature-header">
+                    <h4>العملاء</h4>
+                    <label class="switch">
+                        <input type="checkbox" id="enableCustomers">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="feature-toggle-container">
+                <div class="feature-header">
+                    <h4>البائعين</h4>
+                    <label class="switch">
+                        <input type="checkbox" id="enableSalespersons">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="feature-toggle-container">
+                <div class="feature-header">
+                    <h4>ملاحظات الطلبات</h4>
+                    <label class="switch">
+                        <input type="checkbox" id="enableOrderNotes">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="feature-toggle-container">
+                <div class="feature-header">
+                    <h4>خصم الفاتورة</h4>
+                    <label class="switch">
+                        <input type="checkbox" id="enableInvoiceDiscount">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="feature-toggle-container">
+                <div class="feature-header">
+                    <h4>خصم على المنتجات</h4>
+                    <label class="switch">
+                        <input type="checkbox" id="enableProductDiscount">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
         <div class="form-container feature-toggle-container">
             <div class="feature-header">
                 <h3>إعدادات نقاط الولاء</h3>

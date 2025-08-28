@@ -280,14 +280,23 @@ export function init(appSettings) {
     }
     
     function renderKpis(sales, analyticsData) {
-        const totalRevenueGross = sales.filter(s => s.status === 'completed' || s.status === 'refunded').reduce((sum, s) => sum + s.total_amount, 0);
-        const completedInvoicesCount = sales.filter(s => s.status === 'completed' && s.original_sale_id === null).length;
+        // حساب إجمالي الإيرادات من قائمة المبيعات التي تم جلبها
+        const totalRevenue = sales.reduce((sum, s) => sum + s.total_amount, 0);
+        
+        // استخدام عدد الفواتير مباشرة من بيانات التحليلات
+        const completedInvoicesCount = analyticsData.order_count;
+        
         const totalExpenses = analyticsData.totalExpenses || 0;
         const totalCostOfGoodsSold = analyticsData.totalCostOfGoodsSold || 0;
-        const grossProfit = totalRevenueGross - totalCostOfGoodsSold;
+        
+        // حساب صافي الربح الإجمالي
+        const grossProfit = totalRevenue - totalCostOfGoodsSold;
+        
+        // حساب صافي الربح بعد المصروفات
         const netProfitAfterExpenses = grossProfit - totalExpenses;
+        
         totalInvoicesEl.textContent = completedInvoicesCount;
-        totalRevenueEl.textContent = formatCurrency(totalRevenueGross);
+        totalRevenueEl.textContent = formatCurrency(totalRevenue);
         costOfGoodsSoldEl.textContent = formatCurrency(totalCostOfGoodsSold);
         grossProfitEl.textContent = formatCurrency(grossProfit);
         totalExpensesEl.textContent = formatCurrency(totalExpenses);
@@ -399,8 +408,9 @@ export function init(appSettings) {
 
     function toSQLiteString(date, endOfDay = false) {
         if (endOfDay) date.setHours(23, 59, 59, 999);
-        return date.toISOString().slice(0, 19).replace('T', ' ');
-    };
+        const pad = (num) => num.toString().padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
 
     function formatCurrency(amount) {
         return new Intl.NumberFormat('ar-EG', { style: 'currency', currency: appSettings.currency || 'EGP' }).format(amount || 0);

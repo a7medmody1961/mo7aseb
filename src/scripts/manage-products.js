@@ -7,7 +7,12 @@ export function init(appSettings, currentUser, addListener) {
     const categoryForm = document.getElementById('category-form');
     if (!productForm || !categoryForm) return;
 
-    // --- تعريف عناصر الواجهة ---
+    // --- الربط بعناصر الواجهة ---
+    const productTypeRadios = document.querySelectorAll('input[name="product-type"]');
+    const standardPriceGroup = document.getElementById('standard-price-group');
+    const variantsSection = document.getElementById('variants-section');
+    const variantsContainer = document.getElementById('variants-container');
+    const addVariantBtn = document.getElementById('add-variant-btn');
     const productsTableBody = document.querySelector('#products-table tbody');
     const categoriesTableBody = document.querySelector('#categories-table tbody');
     const imageUploadBtn = document.getElementById('image-upload-btn');
@@ -42,15 +47,13 @@ export function init(appSettings, currentUser, addListener) {
     const prevCatPageBtn = document.getElementById('prev-cat-page-btn');
     const nextCatPageBtn = document.getElementById('next-cat-page-btn');
     const catPageInfoSpan = document.getElementById('cat-page-info');
-
-    // عناصر النافذة المنبثقة
     const productModal = document.getElementById('product-modal');
     const addNewProductBtn = document.getElementById('add-new-product-btn');
     const closeProductModalBtn = document.getElementById('close-product-modal-btn');
     const productFormTitle = document.getElementById('product-form-title');
     const addCategoryQuickBtn = document.getElementById('add-category-quick-btn');
+    const priceUnitLabels = document.querySelectorAll('.price-unit-label');
 
-    // --- إدارة الحالة (State Management) ---
     let productsOnCurrentPage = [];
     let categoriesOnCurrentPage = [];
     let selectedImagePath = null;
@@ -75,32 +78,70 @@ export function init(appSettings, currentUser, addListener) {
         { name: "مشروب", iconClass: "fa-glass-water" }, { name: "طبق", iconClass: "fa-plate-wheat" }
     ];
 
-    // --- دوال التحكم بالنافذة المنبثقة ---
     function openProductModal() { productModal.style.display = 'flex'; }
     function closeProductModal() { productModal.style.display = 'none'; }
 
-    // --- جلب البيانات وعرضها ---
+    function updateFormForProductType(type) {
+        priceUnitLabels.forEach(label => {
+            if (type === 'weighted') {
+                label.textContent = '(للكيلو)';
+            } else {
+                label.textContent = '(للقطعة)';
+            }
+        });
+
+        if (type === 'variant') {
+            standardPriceGroup.style.display = 'none';
+            priceInput.required = false;
+            variantsSection.style.display = 'block';
+        } else { // For 'standard' and 'weighted'
+            standardPriceGroup.style.display = 'block';
+            priceInput.required = true;
+            variantsSection.style.display = 'none';
+        }
+    }
+
+    function addVariantRow(variant = {}) {
+        const variantRow = document.createElement('div');
+        variantRow.className = 'variant-row form-grid-columns';
+        variantRow.innerHTML = `
+            <input type="hidden" class="variant-id" value="${variant.id || ''}">
+            <div class="form-group"><label>اسم الحجم</label><input type="text" class="variant-name" placeholder="مثال: صغير" value="${variant.name || ''}" required></div>
+            <div class="form-group"><label>سعر البيع</label><input type="number" class="variant-price" placeholder="0.00" step="0.01" value="${variant.price || ''}" required></div>
+            <div class="form-group"><label>سعر التكلفة</label><input type="number" class="variant-cost-price" placeholder="0.00" step="0.01" value="${variant.cost_price || ''}"></div>
+            <div class="form-group"><label>الباركود (اختياري)</label><input type="text" class="variant-barcode" value="${variant.barcode || ''}"></div>
+            <div class="form-actions"><button type="button" class="btn btn-danger delete-variant-btn"><i class="fa-solid fa-trash"></i></button></div>
+        `;
+        variantsContainer.appendChild(variantRow);
+    }
+    
+    variantsContainer.addEventListener('click', (e) => {
+        if (e.target.closest('.delete-variant-btn')) {
+            e.target.closest('.variant-row').remove();
+        }
+    });
+    
+    addVariantBtn.addEventListener('click', () => addVariantRow());
+    
+    productTypeRadios.forEach(radio => {
+        radio.addEventListener('change', (e) => updateFormForProductType(e.target.value));
+    });
+
     async function fetchAndRenderProducts() {
         try {
             const sortParts = (document.querySelector('.sort-btn.active')?.dataset.sortBy || 'name-asc').split('-');
             const sortBy = sortParts[0];
             const sortDirection = (sortParts[1] || 'asc').toUpperCase();
             const result = await window.api.getProducts({
-                page: currentProductPage,
-                limit: itemsPerPage,
-                searchTerm: searchInput.value,
-                sortBy: sortBy,
-                sortDirection: sortDirection
+                page: currentProductPage, limit: itemsPerPage,
+                searchTerm: searchInput.value, sortBy: sortBy, sortDirection: sortDirection
             });
-
             if (result.success) {
                 productsOnCurrentPage = result.products;
                 totalProductPages = Math.ceil(result.totalCount / itemsPerPage) || 1;
                 renderProductsTable(result.products);
                 updateProductsPaginationUI(result.totalCount);
-            } else {
-                throw new Error(result.message || 'Failed to fetch products');
-            }
+            } else { throw new Error(result.message || 'Failed to fetch products'); }
         } catch (error) {
             console.error('Error loading products:', error);
             Swal.fire('خطأ!', 'فشل تحميل قائمة المنتجات.', 'error');
@@ -115,9 +156,7 @@ export function init(appSettings, currentUser, addListener) {
                 totalCatPages = Math.ceil(result.totalCount / 5) || 1;
                 renderCategoriesTable(result.categories);
                 updateCategoriesPaginationUI(result.totalCount);
-            } else {
-                throw new Error(result.message || 'Failed to fetch categories');
-            }
+            } else { throw new Error(result.message || 'Failed to fetch categories'); }
         } catch (error) {
             console.error('Error loading categories:', error);
             Swal.fire('خطأ!', 'فشل تحميل قائمة الفئات.', 'error');
@@ -133,9 +172,7 @@ export function init(appSettings, currentUser, addListener) {
                     updateCustomDropdownValue('category-id', selectCategoryId);
                 }
             }
-        } catch (error) {
-            console.error('Error loading category dropdown:', error);
-        }
+        } catch (error) { console.error('Error loading category dropdown:', error); }
     }
 
     function renderProductsTable(products) {
@@ -149,11 +186,23 @@ export function init(appSettings, currentUser, addListener) {
             let displayHtml = product.icon_name ? `<div class="product-icon-display"><i class="fa-solid ${product.icon_name}"></i></div>`
                 : product.image_path ? `<img src="${product.image_path}" alt="${product.name}" class="product-thumb" onerror="this.onerror=null;this.src='https://placehold.co/50x50/f0f4f8/1e293b?text=?';">`
                 : `<img src="https://placehold.co/50x50/f0f4f8/1e293b?text=${product.name.charAt(0)}" alt="${product.name}" class="product-thumb">`;
+            
+            let priceDisplay;
+            switch(product.product_type) {
+                case 'variant':
+                    priceDisplay = 'متعدد الأسعار';
+                    break;
+                case 'weighted':
+                    priceDisplay = `${formatCurrency(product.price)} / كيلو`;
+                    break;
+                default: // standard
+                    priceDisplay = formatCurrency(product.price);
+            }
 
             row.innerHTML = `
                 <td>${displayHtml}</td>
                 <td>${product.name}</td>
-                <td>${formatCurrency(product.price)}</td>
+                <td>${priceDisplay}</td>
                 <td>${formatCurrency(product.cost_price || 0)}</td>
                 <td>${product.category_name || '-'}</td>
                 <td>${product.shortcut_key || '-'}</td>
@@ -193,7 +242,6 @@ export function init(appSettings, currentUser, addListener) {
             if (oldSelected) oldSelected.remove();
             if (oldItems) oldItems.remove();
         }
-
         categoryIdInput.innerHTML = '<option value="">-- اختر فئة --</option>';
         categories.forEach(category => {
             const option = document.createElement('option');
@@ -201,7 +249,6 @@ export function init(appSettings, currentUser, addListener) {
             option.textContent = category.name;
             categoryIdInput.appendChild(option);
         });
-        
         initializeCustomDropdowns();
     }
 
@@ -220,9 +267,7 @@ export function init(appSettings, currentUser, addListener) {
     function clearForm() {
         productForm.reset();
         productIdInput.value = '';
-        
         updateCustomDropdownValue('category-id', '');
-
         document.getElementById('display-image').checked = true;
         imageUploadSection.style.display = 'block';
         iconSelectionSection.style.display = 'none';
@@ -235,45 +280,73 @@ export function init(appSettings, currentUser, addListener) {
         isImageDisplayType = true;
         productForm.querySelector('button[type="submit"]').textContent = 'حفظ المنتج';
         productFormTitle.textContent = 'إضافة منتج جديد';
+        variantsContainer.innerHTML = '';
+        document.getElementById('type-standard').checked = true;
+        updateFormForProductType('standard');
     }
 
-    function populateForm(id) {
-        const product = productsOnCurrentPage.find(p => p.id === parseInt(id));
-        if (!product) return;
-        clearForm();
-        productIdInput.value = product.id;
-        nameInput.value = product.name;
-        priceInput.value = product.price;
-        costPriceInput.value = product.cost_price || '';
-        stockInput.value = product.stock ?? '';
-        barcodeInput.value = product.barcode || '';
-        shortcutInput.value = product.shortcut_key || '';
-        
-        updateCustomDropdownValue('category-id', product.category_id || '');
+    async function populateForm(id) {
+        try {
+            const result = await window.api.getProductById(parseInt(id));
+            if (!result.success) {
+                Swal.fire('خطأ!', result.message || 'فشل في جلب بيانات المنتج.', 'error');
+                return;
+            }
+            const product = result.product;
+            
+            clearForm();
+            
+            productIdInput.value = product.id;
+            nameInput.value = product.name;
+            stockInput.value = product.stock ?? '';
+            barcodeInput.value = product.barcode || '';
+            shortcutInput.value = product.shortcut_key || '';
+            updateCustomDropdownValue('category-id', product.category_id || '');
+            const productType = product.product_type || 'standard';
+            document.getElementById(`type-${productType}`).checked = true;
+            updateFormForProductType(productType);
 
-        if (product.icon_name) {
-            displayIconRadio.checked = true;
-            imageUploadSection.style.display = 'none';
-            iconSelectionSection.style.display = 'block';
-            productIconInput.value = product.icon_name;
-            iconPreview.innerHTML = `<i class="fa-solid ${product.icon_name}"></i>`;
-            selectedIconName = product.icon_name;
-            isImageDisplayType = false;
-        } else if (product.image_path) {
-            displayImageRadio.checked = true;
-            imageUploadSection.style.display = 'block';
-            iconSelectionSection.style.display = 'none';
-            imagePreview.src = product.image_path;
-            imagePreview.style.display = 'block';
-            selectedImagePath = product.image_path.split(/[\\/]/).pop();
-            isImageDisplayType = true;
-        } else {
-            displayImageRadio.checked = true;
-            imageUploadSection.style.display = 'block';
-            iconSelectionSection.style.display = 'none';
+            if (productType === 'variant') {
+                priceInput.value = '';
+                costPriceInput.value = '';
+                if(product.variants && product.variants.length > 0){
+                    product.variants.forEach(addVariantRow);
+                }
+            } else { // For 'standard' and 'weighted'
+                priceInput.value = product.price;
+                costPriceInput.value = product.cost_price || '';
+            }
+
+            if (product.icon_name) {
+                displayIconRadio.checked = true;
+                imageUploadSection.style.display = 'none';
+                iconSelectionSection.style.display = 'block';
+                productIconInput.value = product.icon_name;
+                iconPreview.innerHTML = `<i class="fa-solid ${product.icon_name}"></i>`;
+                selectedIconName = product.icon_name;
+                isImageDisplayType = false;
+            } else if (product.image_path) {
+                displayImageRadio.checked = true;
+                imageUploadSection.style.display = 'block';
+                iconSelectionSection.style.display = 'none';
+                const fullImagePath = `file://${window.api.getImagesPath()}/${product.image_path}`;
+                imagePreview.src = fullImagePath;
+                imagePreview.style.display = 'block';
+                selectedImagePath = product.image_path;
+                isImageDisplayType = true;
+            } else {
+                displayImageRadio.checked = true;
+                imageUploadSection.style.display = 'block';
+                iconSelectionSection.style.display = 'none';
+            }
+            productForm.querySelector('button[type="submit"]').textContent = 'تحديث المنتج';
+            productFormTitle.textContent = 'تعديل منتج';
+            openProductModal();
+
+        } catch (error) {
+            console.error("Failed to populate form:", error);
+            Swal.fire('خطأ!', 'حدث خطأ غير متوقع أثناء تحميل بيانات المنتج.', 'error');
         }
-        productForm.querySelector('button[type="submit"]').textContent = 'تحديث المنتج';
-        productFormTitle.textContent = 'تعديل منتج';
     }
     
     function clearCategoryForm() {
@@ -290,25 +363,55 @@ export function init(appSettings, currentUser, addListener) {
         categoryForm.querySelector('button[type="submit"]').textContent = 'تحديث الفئة';
     }
 
-    // --- المستمعات للأحداث ---
-
     productForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!nameInput.value.trim()) { Swal.fire('خطأ!', 'اسم المنتج مطلوب.', 'error'); return; }
-        if (isNaN(parseFloat(priceInput.value)) || parseFloat(priceInput.value) < 0) { Swal.fire('خطأ!', 'سعر البيع يجب أن يكون رقمًا موجبًا.', 'error'); return; }
-
+        const productType = document.querySelector('input[name="product-type"]:checked').value;
+        
         const productData = {
             id: productIdInput.value ? parseInt(productIdInput.value) : null,
             name: nameInput.value,
-            price: parseFloat(priceInput.value),
-            cost_price: parseFloat(costPriceInput.value) || null,
+            product_type: productType,
+            price: parseFloat(priceInput.value) || 0,
+            cost_price: parseFloat(costPriceInput.value) || 0,
             stock: stockInput.value ? parseInt(stockInput.value) : null,
             barcode: barcodeInput.value.trim() || null,
             shortcut_key: shortcutInput.value.trim().toLowerCase() || null,
             category_id: categoryIdInput.value ? parseInt(categoryIdInput.value) : null,
             image_path: isImageDisplayType ? selectedImagePath : null,
-            icon_name: !isImageDisplayType ? selectedIconName : null
+            icon_name: !isImageDisplayType ? selectedIconName : null,
+            variants: []
         };
+
+        if (productType === 'variant') {
+            const variantRows = variantsContainer.querySelectorAll('.variant-row');
+            if (variantRows.length === 0) {
+                Swal.fire('خطأ!', 'يجب إضافة حجم واحد على الأقل للمنتج متعدد الأحجام.', 'error');
+                return;
+            }
+            for (const row of variantRows) {
+                const name = row.querySelector('.variant-name').value.trim();
+                const price = parseFloat(row.querySelector('.variant-price').value);
+                const cost_price = parseFloat(row.querySelector('.variant-cost-price').value) || 0;
+                if (!name || isNaN(price) || price < 0) {
+                    Swal.fire('خطأ!', 'كل حجم يجب أن يحتوي على اسم وسعر بيع صالح.', 'error');
+                    return;
+                }
+                productData.variants.push({
+                    id: row.querySelector('.variant-id').value ? parseInt(row.querySelector('.variant-id').value) : null,
+                    name: name,
+                    price: price,
+                    cost_price: cost_price,
+                    barcode: row.querySelector('.variant-barcode').value.trim() || null
+                });
+            }
+             // For variant products, main price is often set to 0 or the price of the first variant. Let's clear it.
+            productData.price = 0;
+            productData.cost_price = 0;
+
+        } else { // For 'standard' and 'weighted'
+             if (!productData.name.trim()) { Swal.fire('خطأ!', 'اسم المنتج مطلوب.', 'error'); return; }
+             if (isNaN(productData.price) || productData.price < 0) { Swal.fire('خطأ!', 'سعر البيع يجب أن يكون رقمًا موجبًا.', 'error'); return; }
+        }
 
         try {
             const result = productData.id ? await window.api.updateProduct(productData) : await window.api.addProduct(productData);
@@ -316,9 +419,7 @@ export function init(appSettings, currentUser, addListener) {
                 Swal.fire({ icon: 'success', title: 'تم الحفظ بنجاح!', timer: 1500, showConfirmButton: false });
                 closeProductModal();
                 await fetchAndRenderProducts();
-            } else {
-                Swal.fire('خطأ!', `حدث خطأ: ${result.message || 'تأكد أن الباركود أو مفتاح الاختصار غير مكرر.'}`, 'error');
-            }
+            } else { Swal.fire('خطأ!', `حدث خطأ: ${result.message || 'تأكد أن الباركود أو مفتاح الاختصار غير مكرر.'}`, 'error'); }
         } catch (error) {
             console.error('Product save failed:', error);
             Swal.fire('خطأ!', 'حدث خطأ غير متوقع أثناء حفظ المنتج.', 'error');
@@ -330,7 +431,6 @@ export function init(appSettings, currentUser, addListener) {
         const categoryName = categoryNameInput.value.trim();
         const categoryId = categoryIdToEditInput.value ? parseInt(categoryIdToEditInput.value) : null;
         if (!categoryName) { Swal.fire('خطأ!', 'اسم الفئة مطلوب.', 'error'); return; }
-
         try {
             const result = categoryId ? await window.api.updateCategory({ id: categoryId, name: categoryName }) : await window.api.addCategory(categoryName);
             if (result.success) {
@@ -338,9 +438,7 @@ export function init(appSettings, currentUser, addListener) {
                 clearCategoryForm();
                 await fetchAndRenderCategories();
                 await loadCategoryDropdown();
-            } else {
-                Swal.fire('خطأ!', `حدث خطأ: ${result.message || 'تأكد أن اسم الفئة غير مكرر.'}`, 'error');
-            }
+            } else { Swal.fire('خطأ!', `حدث خطأ: ${result.message || 'تأكد أن اسم الفئة غير مكرر.'}`, 'error'); }
         } catch (error) {
             console.error('Category save failed:', error);
             Swal.fire('خطأ!', 'حدث خطأ غير متوقع أثناء حفظ الفئة.', 'error');
@@ -352,8 +450,7 @@ export function init(appSettings, currentUser, addListener) {
         if (!target) return;
         const id = target.dataset.id;
         if (target.classList.contains('edit-btn')) {
-            populateForm(id);
-            openProductModal();
+            await populateForm(id);
         } else if (target.classList.contains('delete-btn')) {
             const result = await Swal.fire({ title: 'هل أنت متأكد؟', text: "لن تتمكن من استرجاعه!", icon: 'warning', showCancelButton: true, confirmButtonText: 'نعم، احذفه!', cancelButtonText: 'إلغاء' });
             if (result.isConfirmed) {
@@ -361,9 +458,7 @@ export function init(appSettings, currentUser, addListener) {
                 if (deleteResult.success) {
                     Swal.fire('تم الحذف!', 'تم حذف المنتج.', 'success');
                     await fetchAndRenderProducts();
-                } else {
-                    Swal.fire('خطأ!', deleteResult.message || 'فشل حذف المنتج.', 'error');
-                }
+                } else { Swal.fire('خطأ!', deleteResult.message || 'فشل حذف المنتج.', 'error'); }
             }
         }
     });
@@ -535,45 +630,33 @@ export function init(appSettings, currentUser, addListener) {
 
     addCategoryQuickBtn.addEventListener('click', async () => {
         const { value: categoryName } = await Swal.fire({
-            title: 'إضافة فئة جديدة',
-            input: 'text',
-            inputLabel: 'اسم الفئة',
-            inputPlaceholder: 'أدخل اسم الفئة هنا',
-            showCancelButton: true,
-            confirmButtonText: 'إضافة',
-            cancelButtonText: 'إلغاء',
+            title: 'إضافة فئة جديدة', input: 'text', inputLabel: 'اسم الفئة',
+            inputPlaceholder: 'أدخل اسم الفئة هنا', showCancelButton: true,
+            confirmButtonText: 'إضافة', cancelButtonText: 'إلغاء',
             inputValidator: (value) => {
-                if (!value) {
-                    return 'يجب إدخال اسم للفئة!'
-                }
+                if (!value) { return 'يجب إدخال اسم للفئة!' }
             }
         });
-
         if (categoryName) {
             try {
                 const result = await window.api.addCategory(categoryName.trim());
                 if (result.success) {
                     Swal.fire('تم!', 'تمت إضافة الفئة بنجاح.', 'success');
                     await loadCategoryDropdown(result.id); 
-                } else {
-                    Swal.fire('خطأ!', result.message || 'فشل إضافة الفئة.', 'error');
-                }
-            } catch (error) {
-                Swal.fire('خطأ!', 'حدث خطأ غير متوقع.', 'error');
-            }
+                } else { Swal.fire('خطأ!', result.message || 'فشل إضافة الفئة.', 'error'); }
+            } catch (error) { Swal.fire('خطأ!', 'حدث خطأ غير متوقع.', 'error'); }
         }
     });
 
     window.addEventListener('click', (event) => {
-        if (event.target == productModal) {
-            closeProductModal();
-        }
+        if (event.target == productModal) { closeProductModal(); }
     });
 
     function initializePage() {
         fetchAndRenderProducts();
         fetchAndRenderCategories();
         loadCategoryDropdown();
+        updateFormForProductType('standard'); // Initial call
     }
 
     initializePage();

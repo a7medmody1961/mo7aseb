@@ -2,7 +2,6 @@ const db = require('../../database');
 
 module.exports = (ipcMain, getMainWindow) => {
     ipcMain.handle('sales:finalize', (event, saleData) => {
-        // تحديث: استلام هيكل بيانات جديد من pos-view.js يتضمن خصومات المنتجات
         const { type, items, amounts, paymentMethod, userId, shiftId, customer, transactionRef, pointsUsed, pointsEarned, salespersonId, invoiceDiscount } = saleData; 
         
         try {
@@ -38,7 +37,6 @@ module.exports = (ipcMain, getMainWindow) => {
                 if (invoiceDiscount.type === 'fixed') {
                     invoiceDiscountAmount = invoiceDiscount.value;
                 } else if (invoiceDiscount.type === 'percentage') {
-                    // حساب الخصم بالنسبة المئوية بناءً على الإجمالي الفرعي قبل أي خصومات
                     const subTotalBeforeDiscount = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
                     invoiceDiscountAmount = subTotalBeforeDiscount * (invoiceDiscount.value / 100);
                 }
@@ -67,7 +65,7 @@ module.exports = (ipcMain, getMainWindow) => {
                 const saleResult = db.prepare(saleSql).run(saleParams);
                 const saleId = saleResult.lastInsertRowid;
 
-                const itemStmt = db.prepare("INSERT INTO sale_items (sale_id, product_id, product_name, quantity, price_per_item, item_manual_discount_amount, item_manual_discount_type) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                const itemStmt = db.prepare("INSERT INTO sale_items (sale_id, product_id, product_name, quantity, price_per_item, item_manual_discount_amount, item_manual_discount_type, variant_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                 const stockStmt = db.prepare("UPDATE products SET stock = stock - ? WHERE id = ? AND stock IS NOT NULL");
                 
                 for (let item of items) {
@@ -78,16 +76,25 @@ module.exports = (ipcMain, getMainWindow) => {
                         itemDiscountAmount = (item.price * item.quantity) * (item.manual_discount.value / 100);
                     }
                     
+                    // استخدام item.name للمنتج الأساسي و item.variant_name للاسم الإضافي
+                    const productName = item.name;
+                    const variantName = item.variant_name || null;
+
                     itemStmt.run(
                         saleId, 
                         item.id, 
-                        item.name, 
+                        productName, 
                         item.quantity, 
                         item.price,
                         itemDiscountAmount,
-                        item.manual_discount.type
+                        item.manual_discount.type,
+                        variantName // إضافة اسم المتغير هنا
                     );
-                    stockStmt.run(item.quantity, item.id);
+
+                    // خصم المخزون يعمل للمنتجات العادية والوزنية بنفس المنطق
+                    if (item.product_type !== 'variant') {
+                       stockStmt.run(item.quantity, item.id);
+                    }
                 }
 
                 if (customerId) {
@@ -105,17 +112,16 @@ module.exports = (ipcMain, getMainWindow) => {
                     currentTotalEarnedLoyaltyPoints += pointsEarned;
 
                     db.prepare("UPDATE customers SET loyalty_points = ?, total_earned_loyalty_points = ?, total_redeemed_loyalty_points = ? WHERE id = ?")
-                        .run(currentLoyaltyPoints, currentTotalEarnedLoyaltyPoints, currentTotalRedeemedLoyaltyPoints, customerId);
+                      .run(currentLoyaltyPoints, currentTotalEarnedLoyaltyPoints, currentTotalRedeemedLoyaltyPoints, customerId);
                 }
                 
                 getMainWindow()?.webContents.send('sales-updated'); 
                 
                 const baseSaleDetails = db.prepare(`
-                    SELECT s.*, u.username, ru.username as refunded_by_username, sp.name as salesperson_name
+                    SELECT s.*, u.username, sp.name as salesperson_name
                     FROM sales s 
                     LEFT JOIN users u ON s.user_id = u.id 
                     LEFT JOIN customers c ON s.customer_id = c.id
-                    LEFT JOIN users ru ON s.refunded_by_user_id = ru.id
                     LEFT JOIN salespersons sp ON s.salesperson_id = sp.id 
                     WHERE s.id = ?
                 `).get(saleId);
@@ -127,9 +133,9 @@ module.exports = (ipcMain, getMainWindow) => {
                     customer_name: customer ? customer.name : null, 
                     customer_phone: customer ? customer.phone : null,
                     delivery_address: deliveryAddress,
-                    invoice_manual_discount_amount: invoiceDiscountAmount,
-                    invoice_manual_discount_type: invoiceDiscount.type,
-                    loyalty_points: pointsEarned
+                    loyaltyDiscount: amounts.loyaltyDiscount || 0,
+                    pointsUsed: pointsUsed,
+                    pointsEarned: pointsEarned
                 };
                 
                 return { success: true, saleId, saleDetails, saleItems };
@@ -139,10 +145,11 @@ module.exports = (ipcMain, getMainWindow) => {
 
         } catch (err) {
             console.error("Error finalizing sale:", err);
-            throw err;
+            return { success: false, message: err.message };
         }
     });
     
+    // ... باقي الكود يبقى كما هو ...
     ipcMain.handle('sales:get', (event, dateRange) => db.prepare(
         `SELECT s.*, u.username, c.name as customer_name, sp.name as salesperson_name
          FROM sales s 
@@ -152,6 +159,26 @@ module.exports = (ipcMain, getMainWindow) => {
          WHERE s.created_at BETWEEN ? AND ?
          ORDER BY s.created_at DESC`
     ).all(dateRange.start, dateRange.end));
+
+    ipcMain.handle('sales:get-by-term', (event, searchTerm) => {
+        try {
+            const query = `
+                SELECT s.*, u.username, c.name as customer_name, sp.name as salesperson_name
+                FROM sales s 
+                LEFT JOIN users u ON s.user_id = u.id
+                LEFT JOIN customers c ON s.customer_id = c.id
+                LEFT JOIN salespersons sp ON s.salesperson_id = sp.id
+                WHERE s.id = ? OR c.name LIKE ? OR c.phone LIKE ?
+                ORDER BY s.created_at DESC
+            `;
+            const params = [parseInt(searchTerm) || -1, `%${searchTerm}%`, `%${searchTerm}%`];
+            const sales = db.prepare(query).all(params);
+            return sales;
+        } catch (error) {
+            console.error("Failed to get sales by term:", error.message);
+            throw error;
+        }
+    });
 
     ipcMain.handle('sales:process-refund', (event, { saleId, userId }) => {
         try {
@@ -180,14 +207,13 @@ module.exports = (ipcMain, getMainWindow) => {
                     saleId,
                     userId,
                     new Date().toISOString().slice(0, 19).replace('T', ' '),
-                    // استخدام قيم الخصم من الفاتورة الأصلية
                     -originalSale.invoice_manual_discount_amount, 
                     originalSale.invoice_manual_discount_type,
                     -originalSale.loyalty_points
                 ); 
                 const refundSaleId = refundResult.lastInsertRowid;
 
-                const itemStmt = db.prepare("INSERT INTO sale_items (sale_id, product_id, product_name, quantity, price_per_item, item_manual_discount_amount, item_manual_discount_type) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                const itemStmt = db.prepare("INSERT INTO sale_items (sale_id, product_id, product_name, quantity, price_per_item, item_manual_discount_amount, item_manual_discount_type, variant_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                 const stockStmt = db.prepare("UPDATE products SET stock = stock + ? WHERE id = ? AND stock IS NOT NULL");
                 
                 for (const item of originalItems) {
@@ -198,7 +224,8 @@ module.exports = (ipcMain, getMainWindow) => {
                         -item.quantity, 
                         item.price_per_item,
                         -item.item_manual_discount_amount,
-                        item.item_manual_discount_type
+                        item.item_manual_discount_type,
+                        item.variant_name
                     );
                     stockStmt.run(item.quantity, item.product_id);
                 }
@@ -269,7 +296,7 @@ module.exports = (ipcMain, getMainWindow) => {
                 );
                 const refundSaleId = refundResult.lastInsertRowid;
                 
-                const itemStmt = db.prepare("INSERT INTO sale_items (sale_id, product_id, product_name, quantity, price_per_item, item_manual_discount_amount, item_manual_discount_type) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                const itemStmt = db.prepare("INSERT INTO sale_items (sale_id, product_id, product_name, quantity, price_per_item, item_manual_discount_amount, item_manual_discount_type, variant_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                 const stockStmt = db.prepare("UPDATE products SET stock = stock + ? WHERE id = ? AND stock IS NOT NULL");
                 
                 for (const item of itemsToRefund) {
@@ -280,7 +307,8 @@ module.exports = (ipcMain, getMainWindow) => {
                         -item.quantity, 
                         item.price_per_item,
                         -item.item_manual_discount_amount,
-                        item.item_manual_discount_type
+                        item.item_manual_discount_type,
+                        item.variant_name
                     );
                     stockStmt.run(item.quantity, item.product_id);
                 }

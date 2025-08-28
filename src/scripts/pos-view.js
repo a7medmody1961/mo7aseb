@@ -9,6 +9,13 @@ let listenersAttached = false;
 let invoiceSummaryContainer;
 let isProcessingClick = false;
 
+// --- متغيرات للتحكم في الواجهة ---
+let customerInfoSection, salespersonSection, invoiceDiscountButtonContainer, vatRow;
+
+// --- متغيرات نوافذ اختيار المنتج ---
+let variantSelectionModal, variantModalTitle, variantOptionsContainer, closeVariantModalBtn;
+let weightedProductModal, weightedModalTitle, closeWeightedModalBtn, weightInput, numpadButtons, weightPresetButtons, addWeightedItemBtn, currentWeightedProduct;
+
 // متغيرات قسم الملاحظات
 let noteModal, noteInput, saveNoteBtn, currentNoteItemIndex = -1;
 
@@ -47,6 +54,7 @@ async function loadInitialData() {
     await loadCategoriesAndProducts();
     await loadSalespersonsIntoDropdown();
     applyStoreTypeSettings();
+    applyPosInterfaceSettings();
     focusSearchBar();
 }
 
@@ -60,13 +68,10 @@ function getDomElements() {
     invoiceItemsDiv = document.getElementById('invoice-items');
     subTotalSpan = document.getElementById('sub-total');
     vatTotalSpan = document.getElementById('vat-total');
-    // --- START: MODIFICATION - استهداف الصف بأكمله للخدمة والتوصيل ---
-    // تأكد من أن هذه العناصر موجودة في ملف pos.html بنفس الـ id
     serviceRow = document.getElementById('service-row'); 
     serviceTotalSpan = document.getElementById('service-total');
     deliveryRow = document.getElementById('delivery-row');
     deliveryTotalSpan = document.getElementById('delivery-total');
-    // --- END: MODIFICATION ---
     grandTotalSpan = document.getElementById('grand-total');
     finalizeButton = document.getElementById('finalize-button');
     cancelOrderBtn = document.getElementById('cancel-order-btn');
@@ -110,6 +115,24 @@ function getDomElements() {
     earnedPointsSection = document.getElementById('earned-points-section');
     earnedPointsValueSpan = document.getElementById('earned-points-value');
     invoiceSummaryContainer = document.getElementById('invoice-summary-container');
+    customerInfoSection = document.getElementById('customer-info-section');
+    salespersonSection = document.getElementById('salesperson-section');
+    invoiceDiscountButtonContainer = document.getElementById('invoice-discount-button-container');
+    vatRow = document.getElementById('vat-row');
+    
+    // عناصر نوافذ اختيار المنتج
+    variantSelectionModal = document.getElementById('variant-selection-modal');
+    variantModalTitle = document.getElementById('variant-modal-title');
+    variantOptionsContainer = document.getElementById('variant-options-container');
+    closeVariantModalBtn = document.getElementById('close-variant-modal-btn');
+    
+    weightedProductModal = document.getElementById('weighted-product-modal');
+    weightedModalTitle = document.getElementById('weighted-modal-title');
+    closeWeightedModalBtn = document.getElementById('close-weighted-modal-btn');
+    weightInput = document.getElementById('weight-input');
+    numpadButtons = weightedProductModal.querySelectorAll('.numpad-btn');
+    weightPresetButtons = weightedProductModal.querySelectorAll('.weight-preset-btn');
+    addWeightedItemBtn = document.getElementById('add-weighted-item-btn');
 }
 
 /**
@@ -140,6 +163,26 @@ function setupEventListeners() {
     applyManualDiscountBtn.addEventListener('click', applyInvoiceDiscount);
     closeItemDiscountModalBtn.addEventListener('click', closeItemDiscountModal);
     applyItemDiscountBtn.addEventListener('click', applyItemDiscount);
+
+    // مستمعو الأحداث لنوافذ اختيار المنتج
+    closeVariantModalBtn.addEventListener('click', () => variantSelectionModal.style.display = 'none');
+    variantOptionsContainer.addEventListener('click', (e) => {
+        const button = e.target.closest('.variant-option-btn');
+        if (button) {
+            const product = JSON.parse(button.dataset.product);
+            const variant = JSON.parse(button.dataset.variant);
+            addVariantToInvoice(product, variant);
+            variantSelectionModal.style.display = 'none';
+        }
+    });
+
+    closeWeightedModalBtn.addEventListener('click', () => weightedProductModal.style.display = 'none');
+    addWeightedItemBtn.addEventListener('click', addWeightedItemToInvoice);
+    weightPresetButtons.forEach(btn => btn.addEventListener('click', () => {
+        weightInput.value = btn.dataset.weight;
+    }));
+    numpadButtons.forEach(btn => btn.addEventListener('click', handleNumpadClick));
+
 
     customerPhoneInput.addEventListener('input', handleCustomerPhoneInput);
     dineInCustomerPhoneInput.addEventListener('input', handleCustomerPhoneInput);
@@ -172,7 +215,6 @@ function setupEventListeners() {
     listenersAttached = true;
 }
 
-
 function reinitializeDropdown(selectElement) {
     const wrapper = selectElement.closest('.custom-select-wrapper');
     if (wrapper) {
@@ -184,18 +226,14 @@ function reinitializeDropdown(selectElement) {
     initializeCustomDropdowns();
 }
 
-
-// --- دوال تحميل البيانات ---
 async function loadCategoriesAndProducts() {
     try {
         const [categoriesResult, productsResult] = await Promise.all([
             window.api.getCategories({ limit: 0 }),
             window.api.getProducts({ limit: 0 }) 
         ]);
-
         allCategories = (categoriesResult?.success) ? categoriesResult.categories : [];
         allProducts = (productsResult?.success) ? productsResult.products : [];
-
         renderCategoryFilterButtons();
         renderProducts(allProducts);
     } catch (error) {
@@ -203,7 +241,6 @@ async function loadCategoriesAndProducts() {
         Swal.fire('خطأ', 'فشل تحميل الفئات أو المنتجات.', 'error');
     }
 }
-
 
 async function loadSalespersonsIntoDropdown() {
     try {
@@ -222,16 +259,12 @@ async function loadSalespersonsIntoDropdown() {
     }
 }
 
-
 function applyStoreTypeSettings() {
     const dineInBtn = orderTypeSelector.querySelector('[data-type="dine-in"]');
     const deliveryBtn = orderTypeSelector.querySelector('[data-type="delivery"]');
-    
     dineInBtn.style.display = 'none';
     deliveryBtn.style.display = 'none';
-    
     let visibleButtons = 0;
-
     if (appSettings.storeType === 'dine-in' || appSettings.storeType === 'both') {
         dineInBtn.style.display = 'inline-flex';
         visibleButtons++;
@@ -240,7 +273,6 @@ function applyStoreTypeSettings() {
         deliveryBtn.style.display = 'inline-flex';
         visibleButtons++;
     }
-
     if (appSettings.storeType === 'dine-in') {
         setOrderType('dine-in');
     } else if (appSettings.storeType === 'delivery') {
@@ -248,11 +280,17 @@ function applyStoreTypeSettings() {
     } else {
         setOrderType('dine-in');
     }
-
     orderTypeSelector.classList.toggle('single-option', visibleButtons === 1);
 }
 
-// --- دوال عرض وتحديث الواجهة ---
+function applyPosInterfaceSettings() {
+    const isEnabled = (setting) => appSettings[setting] === 'true' || appSettings[setting] === true;
+    customerInfoSection.style.display = isEnabled('enableCustomers') ? 'block' : 'none';
+    salespersonSection.style.display = isEnabled('enableSalespersons') ? 'block' : 'none';
+    invoiceDiscountButtonContainer.style.display = isEnabled('enableInvoiceDiscount') ? 'block' : 'none';
+    updateInvoice();
+}
+
 function renderCategoryFilterButtons() {
     categoryFilterBar.innerHTML = '';
     const allBtn = document.createElement('button');
@@ -260,7 +298,6 @@ function renderCategoryFilterButtons() {
     allBtn.textContent = 'الكل';
     allBtn.dataset.categoryId = 'all';
     categoryFilterBar.appendChild(allBtn);
-
     allCategories.forEach(cat => {
         const btn = document.createElement('button');
         btn.className = 'btn';
@@ -286,23 +323,36 @@ function renderProducts(productsToRender) {
             displayContent = `<img src="https://placehold.co/100x80/f0f4f8/1e293b?text=${p.name.charAt(0)}" alt="${p.name}">`;
         }
 
+        let priceDisplay;
+        if (p.product_type === 'variant') {
+            priceDisplay = 'اختر الحجم';
+        } else if (p.product_type === 'weighted') {
+            priceDisplay = `${formatCurrency(p.price)} / كيلو`;
+        } else {
+            priceDisplay = formatCurrency(p.price);
+        }
+
         card.innerHTML = `
             ${displayContent}
             <div class="product-name">${p.name}</div>
-            <div class="product-price">${formatCurrency(p.price)}</div>
+            <div class="product-price">${priceDisplay}</div>
         `;
-        card.addEventListener('click', () => addProductToInvoice(p.id));
+        card.addEventListener('click', () => handleProductSelection(p));
         productGrid.appendChild(card);
     });
 }
 
 function updateInvoice() {
     try {
+        const isEnabled = (setting) => appSettings[setting] === 'true' || appSettings[setting] === true;
+        const showNotes = isEnabled('enableOrderNotes');
+        const showProductDiscount = isEnabled('enableProductDiscount');
         if (invoiceItems.length === 0) {
             invoiceItemsDiv.innerHTML = `<p class="empty-invoice">الفاتورة فارغة</p>`;
             invoiceSummaryContainer.style.display = 'none';
         } else {
             invoiceItemsDiv.innerHTML = invoiceItems.map((item, index) => {
+                const isWeighted = item.product_type === 'weighted';
                 const itemSubtotal = item.price * item.quantity;
                 let itemDiscountAmount = 0;
                 if (item.manual_discount.type === 'fixed') {
@@ -311,57 +361,54 @@ function updateInvoice() {
                     itemDiscountAmount = itemSubtotal * (item.manual_discount.value / 100);
                 }
                 const itemFinalTotal = itemSubtotal - itemDiscountAmount;
+                const quantityInputStep = isWeighted ? '0.001' : '1';
+                const quantityValue = isWeighted ? item.quantity.toFixed(3) : item.quantity;
 
                 return `
                 <div class="invoice-item" data-item-index="${index}">
                     <div class="item-details">
-                        <span class="item-name">${item.name}</span>
+                        <span class="item-name">${item.name} ${item.variant_name ? `(${item.variant_name})` : ''}</span>
                         ${item.note ? `<span class="item-note-text">${item.note}</span>` : ''}
-                        <span class="item-price">${formatCurrency(item.price)}</span>
-                            ${item.manual_discount.type !== 'none' ? `<span class="item-discount-text">
-                                خصم: ${item.manual_discount.type === 'percentage' ? `${item.manual_discount.value}%` : formatCurrency(itemDiscountAmount)}
-                            </span>` : ''}
+                        <span class="item-price">${formatCurrency(item.price)} ${isWeighted ? '/ كيلو' : ''}</span>
+                        ${item.manual_discount.type !== 'none' ? `<span class="item-discount-text">
+                            خصم: ${item.manual_discount.type === 'percentage' ? `${item.manual_discount.value}%` : formatCurrency(itemDiscountAmount)}
+                        </span>` : ''}
                     </div>
                     <div class="item-quantity">
-                        <button class="quantity-btn" data-action="decrease" data-item-index="${index}">-</button>
-                        <input type="number" class="item-quantity-input" value="${item.quantity}" min="1" data-item-index="${index}">
-                        <button class="quantity-btn" data-action="increase" data-item-index="${index}">+</button>
+                        <button class="quantity-btn" data-action="decrease" data-item-index="${index}" ${isWeighted ? 'disabled' : ''}>-</button>
+                        <input type="number" class="item-quantity-input" value="${quantityValue}" min="${isWeighted ? '0.001' : '1'}" step="${quantityInputStep}" data-item-index="${index}" ${isWeighted ? 'readonly' : ''}>
+                        <button class="quantity-btn" data-action="increase" data-item-index="${index}" ${isWeighted ? 'disabled' : ''}>+</button>
                     </div>
                     <div class="item-total">${formatCurrency(itemFinalTotal)}</div>
                     <div class="item-actions">
+                         <button class="btn-icon remove-icon-container" data-action="remove" title="حذف المنتج">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                        ${showNotes ? `
                         <button class="btn-icon note-icon-container ${item.note ? 'has-note' : ''}" data-action="note" title="إضافة ملاحظة">
                             <i class="fa-solid fa-note-sticky"></i>
-                        </button>
+                        </button>` : ''}
+                        ${showProductDiscount ? `
                         <button class="btn-icon discount-icon-container ${item.manual_discount.type !== 'none' ? 'has-discount' : ''}" data-action="discount" title="خصم على المنتج">
                             <i class="fa-solid fa-tags"></i>
-                        </button>
+                        </button>` : ''}
                     </div>
                 </div>`;
             }).join('');
             invoiceSummaryContainer.style.display = 'block';
         }
-
         const amounts = calculateTotals();
         subTotalSpan.textContent = formatCurrency(amounts.subTotal);
         vatTotalSpan.textContent = formatCurrency(amounts.vat);
         serviceTotalSpan.textContent = formatCurrency(amounts.service);
         deliveryTotalSpan.textContent = formatCurrency(amounts.delivery);
-
-        // --- START: MODIFICATION - تصحيح منطق إظهار وإخفاء الخدمة والتوصيل ---
-        const isDelivery = currentOrderType === 'delivery';
-        if (serviceRow) {
-            serviceRow.style.display = isDelivery ? 'none' : 'grid';
-        }
-        if (deliveryRow) {
-            deliveryRow.style.display = isDelivery ? 'grid' : 'none';
-        }
-        // --- END: MODIFICATION ---
-
+        vatRow.style.display = amounts.vat > 0 ? 'grid' : 'none';
+        serviceRow.style.display = amounts.service > 0 ? 'grid' : 'none';
+        deliveryRow.style.display = amounts.delivery > 0 ? 'grid' : 'none';
         if (manualDiscountRow) {
             manualDiscountRow.style.display = amounts.invoiceDiscountAmount > 0 ? 'grid' : 'none';
             manualDiscountSpan.textContent = `-${formatCurrency(amounts.invoiceDiscountAmount)}`;
         }
-        
         const loyaltyDiscount = calculateLoyaltyDiscount(amounts.totalAfterInvoiceDiscount);
         if (loyaltyDiscountApplied && loyaltyDiscount > 0) {
             loyaltyDiscountDisplay.style.display = 'block';
@@ -371,7 +418,6 @@ function updateInvoice() {
             loyaltyDiscountDisplay.style.display = 'none';
             grandTotalSpan.textContent = formatCurrency(amounts.finalTotal);
         }
-
         if (earnedPointsSection) {
             if (currentCustomerData.id) {
                 earnedPointsSection.style.display = 'flex';
@@ -381,10 +427,8 @@ function updateInvoice() {
                 earnedPointsSection.style.display = 'none';
             }
         }
-
         finalizeButton.disabled = invoiceItems.length === 0;
-        openInvoiceDiscountBtn.style.display = invoiceItems.length > 0 ? 'inline-flex' : 'none';
-    
+        openInvoiceDiscountBtn.style.display = (invoiceItems.length > 0 && isEnabled('enableInvoiceDiscount')) ? 'inline-flex' : 'none';
     } catch (error) {
         console.error("Error during invoice update:", error);
     }
@@ -401,29 +445,30 @@ function calculateTotals() {
     const subTotalAfterItemDiscounts = subTotal - itemDiscountsTotal;
     const settingsSuffix = currentOrderType === 'delivery' ? 'Delivery' : 'DineIn';
     let vat = 0, service = 0, delivery = 0;
-
     const taxesEnabled = appSettings[`enable${settingsSuffix}Taxes`] === true || appSettings[`enable${settingsSuffix}Taxes`] === 'true';
-
     if (taxesEnabled) {
-        if (appSettings[`vatType${settingsSuffix}`] === 'percentage') {
-            vat = subTotalAfterItemDiscounts * (parseFloat(appSettings[`vatValue${settingsSuffix}`]) / 100);
-        } else if (appSettings[`vatType${settingsSuffix}`] === 'fixed') {
-            vat = parseFloat(appSettings[`vatValue${settingsSuffix}`]) || 0;
-        }
-        
-        if (currentOrderType !== 'delivery') {
-            if (appSettings[`serviceType${settingsSuffix}`] === 'percentage') {
-                service = subTotalAfterItemDiscounts * (parseFloat(appSettings[`serviceValue${settingsSuffix}`]) / 100);
-            } else if (appSettings[`serviceType${settingsSuffix}`] === 'fixed') {
-                service = parseFloat(appSettings[`serviceValue${settingsSuffix}`]) || 0;
+        const vatValue = parseFloat(appSettings[`vatValue${settingsSuffix}`]) || 0;
+        if (vatValue > 0) {
+             if (appSettings[`vatType${settingsSuffix}`] === 'percentage') {
+                vat = subTotalAfterItemDiscounts * (vatValue / 100);
+            } else if (appSettings[`vatType${settingsSuffix}`] === 'fixed') {
+                vat = vatValue;
             }
         }
+        if (currentOrderType !== 'delivery') {
+             const serviceValue = parseFloat(appSettings[`serviceValue${settingsSuffix}`]) || 0;
+             if(serviceValue > 0){
+                if (appSettings[`serviceType${settingsSuffix}`] === 'percentage') {
+                    service = subTotalAfterItemDiscounts * (serviceValue / 100);
+                } else if (appSettings[`serviceType${settingsSuffix}`] === 'fixed') {
+                    service = serviceValue;
+                }
+             }
+        }
     }
-
     if (currentOrderType === 'delivery') {
         delivery = parseFloat(appSettings.deliveryFee) || 0;
     }
-
     const totalBeforeInvoiceDiscount = subTotalAfterItemDiscounts + vat + service + delivery;
     let invoiceDiscountAmount = 0;
     if (invoiceDiscount.type === 'fixed') {
@@ -431,25 +476,17 @@ function calculateTotals() {
     } else if (invoiceDiscount.type === 'percentage') {
         invoiceDiscountAmount = totalBeforeInvoiceDiscount * (invoiceDiscount.value / 100);
     }
-    
     const finalTotal = totalBeforeInvoiceDiscount - invoiceDiscountAmount;
     let earnedPoints = 0;
     if (currentCustomerData.id && appSettings.pointsEarnRate > 0) {
         earnedPoints = Math.floor(finalTotal / appSettings.pointsEarnRate);
     }
-    
     return { 
-        subTotal: subTotalAfterItemDiscounts,
-        vat, 
-        service, 
-        delivery, 
-        invoiceDiscountAmount, 
-        totalAfterInvoiceDiscount: totalBeforeInvoiceDiscount,
-        finalTotal, 
-        earnedPoints 
+        subTotal: subTotalAfterItemDiscounts, vat, service, delivery, 
+        invoiceDiscountAmount, totalAfterInvoiceDiscount: totalBeforeInvoiceDiscount,
+        finalTotal, earnedPoints 
     };
 }
-
 
 function calculateLoyaltyDiscount(currentTotal) {
     const pointsRedeemValue = parseFloat(appSettings.pointsRedeemValue) || 0;
@@ -464,19 +501,144 @@ function calculateLoyaltyDiscount(currentTotal) {
     return Math.min(maxDiscountFromPoints, currentTotal);
 }
 
-function addProductToInvoice(productId) {
+async function handleProductSelection(product) {
     if (!window.AppState.getActiveShift()) {
         Swal.fire('لا توجد وردية مفتوحة!', 'يجب بدء وردية جديدة قبل إضافة المنتجات.', 'warning');
         return;
     }
-    const product = allProducts.find(p => p.id === productId);
     if (!product) return;
+
+    switch (product.product_type) {
+        case 'variant':
+            openVariantModal(product);
+            break;
+        case 'weighted':
+            openWeightedModal(product);
+            break;
+        default: // 'standard'
+            addProductToInvoice(product);
+            break;
+    }
+}
+
+async function openVariantModal(product) {
+    variantModalTitle.textContent = `اختر الحجم لـ "${product.name}"`;
+    variantOptionsContainer.innerHTML = 'جاري التحميل...';
+    variantSelectionModal.style.display = 'flex';
+    
+    if (!product || !product.id) {
+        variantOptionsContainer.innerHTML = '<p>حدث خطأ: رقم المنتج غير معروف.</p>';
+        return;
+    }
+    
+    const result = await window.api.getProductById(product.id);
+    variantOptionsContainer.innerHTML = ''; 
+
+    if (result.success && result.product.variants && result.product.variants.length > 0) {
+        const variants = result.product.variants;
+        variants.forEach(variant => {
+            const button = document.createElement('button');
+            button.className = 'btn btn-primary variant-option-btn';
+            button.innerHTML = `
+                <span class="variant-name">${variant.name}</span>
+                <span class="variant-price">${formatCurrency(variant.price)}</span>
+            `;
+            button.dataset.product = JSON.stringify(product);
+            button.dataset.variant = JSON.stringify(variant);
+            variantOptionsContainer.appendChild(button);
+        });
+    } else {
+        variantOptionsContainer.innerHTML = '<p>لا توجد أحجام متاحة لهذا المنتج.</p>';
+    }
+}
+
+function openWeightedModal(product) {
+    currentWeightedProduct = product;
+    weightedModalTitle.innerHTML = `${product.name} <small>(${formatCurrency(product.price)} / كيلو)</small>`;
+    weightInput.value = '';
+    weightedProductModal.style.display = 'flex';
+}
+
+function handleNumpadClick(e) {
+    const button = e.target.closest('.numpad-btn');
+    if (!button) return;
+
+    if (button.id === 'numpad-backspace') {
+        weightInput.value = weightInput.value.slice(0, -1);
+        return;
+    }
+    
+    const value = button.textContent;
+    if (value === '.' && weightInput.value.includes('.')) {
+        return; // Prevent multiple decimal points
+    }
+    
+    weightInput.value += value;
+}
+
+function addWeightedItemToInvoice() {
+    const weight = parseFloat(weightInput.value);
+    if (!currentWeightedProduct || isNaN(weight) || weight <= 0) {
+        Swal.fire('خطأ!', 'الرجاء إدخال وزن صحيح.', 'error');
+        return;
+    }
+    
     window.api.playSound('add-to-cart');
-    const existingItem = invoiceItems.find(item => item.id === productId && !item.note && item.manual_discount.type === 'none');
+
+    invoiceItems.push({
+        ...currentWeightedProduct,
+        id: currentWeightedProduct.id,
+        name: currentWeightedProduct.name,
+        price: currentWeightedProduct.price, // Price per KG
+        quantity: weight, // The weight is the quantity
+        uniqueId: `w-${currentWeightedProduct.id}-${Date.now()}`, // Ensure uniqueness
+        note: '',
+        manual_discount: { type: 'none', value: 0 }
+    });
+    
+    updateInvoice();
+    weightedProductModal.style.display = 'none';
+    currentWeightedProduct = null;
+}
+
+
+function addVariantToInvoice(product, variant) {
+    window.api.playSound('add-to-cart');
+    const uniqueId = `${product.id}-${variant.id}`;
+    const existingItem = invoiceItems.find(item => item.uniqueId === uniqueId && !item.note && item.manual_discount.type === 'none');
     if (existingItem) {
         existingItem.quantity++;
     } else {
-        invoiceItems.push({ ...product, quantity: 1, note: '', manual_discount: { type: 'none', value: 0 } });
+        const newItem = {
+            id: product.id,
+            variant_id: variant.id,
+            uniqueId: uniqueId,
+            name: product.name,
+            variant_name: variant.name,
+            price: variant.price,
+            quantity: 1,
+            note: '',
+            manual_discount: { type: 'none', value: 0 }
+        };
+        invoiceItems.push(newItem);
+    }
+    updateInvoice();
+}
+
+function addProductToInvoice(product) {
+    window.api.playSound('add-to-cart');
+    const uniqueId = `${product.id}`;
+    const existingItem = invoiceItems.find(item => item.uniqueId === uniqueId && !item.note && item.manual_discount.type === 'none');
+    if (existingItem) {
+        existingItem.quantity++;
+    } else {
+        invoiceItems.push({
+            ...product,
+            uniqueId: uniqueId,
+            quantity: 1,
+            note: '',
+            manual_discount: { type: 'none', value: 0 }
+        });
     }
     updateInvoice();
 }
@@ -485,10 +647,19 @@ function updateItemQuantityFromInput(inputElement) {
     const itemIndex = parseInt(inputElement.dataset.itemIndex);
     const item = invoiceItems[itemIndex];
     if (item) {
-        let newQuantity = parseInt(inputElement.value);
-        if (isNaN(newQuantity) || newQuantity <= 0) {
-            newQuantity = 1;
-            inputElement.value = 1;
+        let newQuantity;
+        if(item.product_type === 'weighted') {
+            newQuantity = parseFloat(inputElement.value);
+            if (isNaN(newQuantity) || newQuantity <= 0) {
+                newQuantity = 0.001; 
+                inputElement.value = '0.001';
+            }
+        } else {
+            newQuantity = parseInt(inputElement.value);
+            if (isNaN(newQuantity) || newQuantity <= 0) {
+                newQuantity = 1;
+                inputElement.value = '1';
+            }
         }
         item.quantity = newQuantity;
         updateInvoice();
@@ -497,19 +668,14 @@ function updateItemQuantityFromInput(inputElement) {
 
 function handleInvoiceItemInteraction(e) {
     if (isProcessingClick) return;
-
     const button = e.target.closest('button');
     if (!button) return;
-
     const invoiceItemElement = button.closest('.invoice-item');
     if (!invoiceItemElement) return;
-
     const action = button.dataset.action;
     const itemIndex = parseInt(invoiceItemElement.dataset.itemIndex);
-    
     if (itemIndex >= 0 && itemIndex < invoiceItems.length) {
         isProcessingClick = true;
-
         const item = invoiceItems[itemIndex];
         switch (action) {
             case 'increase': item.quantity++; break;
@@ -517,11 +683,13 @@ function handleInvoiceItemInteraction(e) {
                 item.quantity--;
                 if (item.quantity <= 0) invoiceItems.splice(itemIndex, 1);
                 break;
+            case 'remove':
+                invoiceItems.splice(itemIndex, 1);
+                break;
             case 'note': openNoteModal(itemIndex); break;
             case 'discount': openItemDiscountModal(itemIndex); break;
         }
         updateInvoice();
-        
         setTimeout(() => { isProcessingClick = false; }, 150); 
     } else {
         console.warn("Stale item index detected. Forcing invoice refresh.");
@@ -545,13 +713,11 @@ function clearInvoice() {
     loyaltyPointsSection.style.display = 'none';
     applyLoyaltyDiscountCheckbox.checked = false;
     applyLoyaltyDiscountCheckbox.disabled = true;
-    
     if (salespersonSelect) updateCustomDropdownValue('salesperson-select', '');
     if (customerAddressSelect) {
         reinitializeDropdown(customerAddressSelect);
         updateCustomDropdownValue('customer-address-select', '');
     }
-
     updateInvoice();
     focusSearchBar();
 }
@@ -566,9 +732,7 @@ function openNoteModal(itemIndex) {
     }
 }
 
-function closeNoteModal() {
-    noteModal.style.display = 'none';
-}
+function closeNoteModal() { noteModal.style.display = 'none'; }
 
 function saveNote() {
     if (currentNoteItemIndex !== -1) {
@@ -591,20 +755,9 @@ function applyInvoiceDiscount() {
     const value = parseFloat(manualDiscountInput.value) || 0;
     const type = manualDiscountTypeSelect.value;
     const { totalAfterInvoiceDiscount } = calculateTotals();
-    
-    if (value < 0) {
-        Swal.fire('خطأ', 'قيمة الخصم غير صالحة.', 'error');
-        return;
-    }
-    if (type === 'percentage' && value > 100) {
-        Swal.fire('خطأ', 'النسبة المئوية لا يمكن أن تزيد عن 100%.', 'error');
-        return;
-    }
-    if (type === 'fixed' && value > totalAfterInvoiceDiscount) {
-        Swal.fire('خطأ', 'الخصم الثابت لا يمكن أن يكون أكبر من الإجمالي.', 'error');
-        return;
-    }
-    
+    if (value < 0) { Swal.fire('خطأ', 'قيمة الخصم غير صالحة.', 'error'); return; }
+    if (type === 'percentage' && value > 100) { Swal.fire('خطأ', 'النسبة المئوية لا يمكن أن تزيد عن 100%.', 'error'); return; }
+    if (type === 'fixed' && value > totalAfterInvoiceDiscount) { Swal.fire('خطأ', 'الخصم الثابت لا يمكن أن يكون أكبر من الإجمالي.', 'error'); return; }
     invoiceDiscount = value > 0 ? { type, value } : { type: 'none', value: 0 };
     manualDiscountModal.style.display = 'none';
     updateInvoice();
@@ -635,19 +788,9 @@ function applyItemDiscount() {
     const value = parseFloat(itemDiscountInput.value) || 0;
     const type = itemDiscountTypeSelect.value;
     const itemTotal = item.price * item.quantity;
-    
-    if (value < 0) {
-        Swal.fire('خطأ', 'قيمة الخصم غير صالحة.', 'error');
-        return;
-    }
-    if (type === 'percentage' && value > 100) {
-        Swal.fire('خطأ', 'النسبة المئوية لا يمكن أن تزيد عن 100%.', 'error');
-        return;
-    }
-    if (type === 'fixed' && value > itemTotal) {
-        Swal.fire('خطأ', 'الخصم الثابت لا يمكن أن يكون أكبر من إجمالي المنتج.', 'error');
-        return;
-    }
+    if (value < 0) { Swal.fire('خطأ', 'قيمة الخصم غير صالحة.', 'error'); return; }
+    if (type === 'percentage' && value > 100) { Swal.fire('خطأ', 'النسبة المئوية لا يمكن أن تزيد عن 100%.', 'error'); return; }
+    if (type === 'fixed' && value > itemTotal) { Swal.fire('خطأ', 'الخصم الثابت لا يمكن أن يكون أكبر من إجمالي المنتج.', 'error'); return; }
     item.manual_discount = value > 0 ? { type, value } : { type: 'none', value: 0 };
     closeItemDiscountModal();
     updateInvoice();
@@ -655,12 +798,8 @@ function applyItemDiscount() {
 
 async function handleCustomerPhoneInput(e) {
     const phoneQuery = e.target.value.trim();
-    if (phoneQuery.length < 1) {
-        customerSearchResultsDiv.style.display = 'none';
-        return;
-    }
+    if (phoneQuery.length < 1) { customerSearchResultsDiv.style.display = 'none'; return; }
     try {
-        // تم تغيير اسم الاستدعاء ليتوافق مع الملف الجديد
         const results = await window.api.searchCustomers(phoneQuery);
         renderCustomerSearchResults(results);
     } catch (error) {
@@ -698,7 +837,6 @@ async function selectCustomer(customer) {
             customerAddressSelect.add(new Option(addr.address, addr.address, addr.is_default, addr.is_default));
         });
         customerAddressSelect.add(new Option('إضافة عنوان جديد...', 'add_new'));
-        
         reinitializeDropdown(customerAddressSelect);
         const defaultAddress = addresses.find(a => a.is_default);
         if (defaultAddress) {
@@ -710,7 +848,6 @@ async function selectCustomer(customer) {
             newAddressContainer.style.display = 'block';
             newCustomerAddressInput.value = '';
         }
-
     } catch (error) {
         console.error('Failed to get customer addresses:', error);
         customerAddressSelect.innerHTML = '<option value="">خطأ في تحميل العناوين</option>';
@@ -726,18 +863,20 @@ function setOrderType(type) {
     updateInvoice();
 }
 
-function focusSearchBar() {
-    if (searchBar) searchBar.focus();
-}
+function focusSearchBar() { if (searchBar) searchBar.focus(); }
 
 function handleProductSearch() {
     const searchTerm = searchBar.value.trim().toLowerCase();
-    const barcodeProduct = allProducts.find(p => p.barcode && p.barcode.toString() === searchTerm);
-    if (barcodeProduct) {
-        addProductToInvoice(barcodeProduct.id);
-        searchBar.value = '';
+    
+    // البحث بالباركود أولاً
+    const productByBarcode = allProducts.find(p => p.barcode && p.barcode.toString() === searchTerm);
+    if (productByBarcode) {
+        handleProductSelection(productByBarcode);
+        searchBar.value = ''; // مسح الباركود بعد الإضافة
+        handleProductSearch(); // إعادة فلترة القائمة
         return;
     }
+
     const activeCategoryId = categoryFilterBar.querySelector('.btn.active').dataset.categoryId;
     const filtered = allProducts.filter(p =>
         (activeCategoryId === 'all' || p.category_id == activeCategoryId) &&
@@ -763,18 +902,12 @@ function formatCurrency(amount) {
 async function finalizeSale() {
     const activeShift = window.AppState.getActiveShift();
     const currentUser = window.AppState.getCurrentUser();
-    if (!activeShift || !currentUser) {
-        Swal.fire('خطأ', 'لا توجد وردية مفتوحة أو أن بيانات المستخدم غير متاحة.', 'error');
-        return;
-    }
+    if (!activeShift || !currentUser) { Swal.fire('خطأ', 'لا توجد وردية مفتوحة أو أن بيانات المستخدم غير متاحة.', 'error'); return; }
     const { value: paymentMethod } = await Swal.fire({
-        title: 'اختر طريقة الدفع',
-        input: 'radio',
+        title: 'اختر طريقة الدفع', input: 'radio',
         inputOptions: { 'Cash': 'نقدي', 'Card': 'بطاقة' },
         inputValidator: (value) => !value && 'يجب اختيار طريقة الدفع!',
-        confirmButtonText: 'متابعة',
-        cancelButtonText: 'إلغاء',
-        showCancelButton: true
+        confirmButtonText: 'متابعة', cancelButtonText: 'إلغاء', showCancelButton: true
     });
     if (!paymentMethod) return;
     let customerDataForSale = { id: currentCustomerData.id || null, name: null, phone: null, address: null };
